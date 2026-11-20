@@ -29,12 +29,6 @@ export default function TripShareModal({
   const [copySuccess, setCopySuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isOpen && tripId && userRole === "owner") {
-      fetchInvitations();
-    }
-  }, [isOpen, tripId, userRole]);
-
   const fetchInvitations = async () => {
     try {
       setLoadingList(true);
@@ -46,6 +40,12 @@ export default function TripShareModal({
       setLoadingList(false);
     }
   };
+
+  useEffect(() => {
+    if (isOpen && tripId && userRole === "owner") {
+      fetchInvitations();
+    }
+  }, [isOpen, tripId, userRole]);
 
   const handleCreate = async () => {
     try {

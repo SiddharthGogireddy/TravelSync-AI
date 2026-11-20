@@ -160,8 +160,8 @@ async def get_live_exchange_rates(base: str = "USD") -> Dict[str, Any]:
             "rates": dict(_EXCHANGE_CACHE["rates"]),
             "timestamp": _EXCHANGE_CACHE.get("timestamp"),
             "is_cached": True,
-            "is_fallback": False,
-            "provider": _EXCHANGE_CACHE.get("provider"),
+            "is_fallback": _EXCHANGE_CACHE.get("is_fallback", False),
+            "provider": _EXCHANGE_CACHE.get("provider", "open.er-api.com"),
             "disclaimer": "Exchange rates are indicative estimates for informational planning and may not reflect real-time payment provider or bank transaction rates.",
         }
 
@@ -213,11 +213,21 @@ async def get_live_exchange_rates(base: str = "USD") -> Dict[str, Any]:
 
     # 4. Fallback: Compute rates from known static table
     fallback_rates = calculate_cross_rates(clean_base, FALLBACK_RATES_USD)
+    rate_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+    # Populate cache with fallback rates so subsequent calls are served quickly
+    _EXCHANGE_CACHE["base"] = clean_base
+    _EXCHANGE_CACHE["rates"] = fallback_rates
+    _EXCHANGE_CACHE["timestamp"] = rate_time
+    _EXCHANGE_CACHE["cached_at"] = now_ts
+    _EXCHANGE_CACHE["is_fallback"] = True
+    _EXCHANGE_CACHE["provider"] = "TravelSync Baseline Rates"
+
     return {
         "success": True,
         "base": clean_base,
         "rates": fallback_rates,
-        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "timestamp": rate_time,
         "is_cached": False,
         "is_fallback": True,
         "provider": "TravelSync Baseline Rates",

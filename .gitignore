@@ -19,6 +19,8 @@ frontend/dist/
 # OS
 .DS_Store
 Thumbs.db
+*.exe
+
 # Generated PDFs
 backend/pdfs/
 backend/data_backup/

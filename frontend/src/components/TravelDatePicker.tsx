@@ -267,7 +267,7 @@ export const TravelDatePicker: React.FC<TravelDatePickerProps> = ({
           let bg = "transparent";
           let textColor = "#1e293b";
           let fontWeight: number | string = 500;
-          let borderRadius = "6px";
+          const borderRadius = "6px";
           let border = "1px solid transparent";
 
           if (isStart || isEnd) {

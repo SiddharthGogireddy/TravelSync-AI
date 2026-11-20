@@ -75,7 +75,8 @@ def generate_pdf(trip: dict) -> str:
     safe_source = clean_filename(source)
     safe_destination = clean_filename(destination)
 
-    pdf_dir = "backend/pdfs"
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    pdf_dir = os.getenv("TRAVELSYNC_PDF_DIR", os.path.join(base_dir, "pdfs"))
     os.makedirs(pdf_dir, exist_ok=True)
 
     filename = os.path.join(pdf_dir, f"{safe_source} to {safe_destination} trip.pdf")

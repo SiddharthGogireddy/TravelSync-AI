@@ -1,0 +1,28 @@
+# Git
+.git
+.gitignore
+
+# Python
+backend/venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+frontend/node_modules/
+
+# OS and Temp
+.DS_Store
+Thumbs.db
+*.exe
+*.pdf
+brain/
+scratch/
+
+# Sensitive
+.env

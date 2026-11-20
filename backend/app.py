@@ -1,3 +1,5 @@
+import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -108,3 +110,20 @@ if is_auth_dev_mode():
         return interpret_trip_prompt(
             "Regenerate Day 2 and keep the budget under ₹30,000"
         )
+
+# Optional Static SPA Mount for Unified Full-Stack Deployment
+frontend_dist = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist"))
+if os.path.isdir(frontend_dist) and os.getenv("SERVE_FRONTEND", "true").lower() in ("true", "1", "yes"):
+    from fastapi.staticfiles import StaticFiles
+    from starlette.responses import FileResponse
+
+    assets_dir = os.path.join(frontend_dist, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="static_assets")
+
+    @app.get("/", include_in_schema=False)
+    async def serve_root():
+        index_html = os.path.join(frontend_dist, "index.html")
+        if os.path.isfile(index_html):
+            return FileResponse(index_html)
+        return {"app": "TravelSync AI", "status": "running"}

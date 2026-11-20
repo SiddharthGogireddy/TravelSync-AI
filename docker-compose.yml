@@ -1,0 +1,30 @@
+services:
+  travelsync:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: travelsync-ai
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - SERVE_FRONTEND=true
+      - AUTH_DEV_MODE=false
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-to-a-secure-32-byte-secret-key-1234}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENTRIPMAP_API_KEY=${OPENTRIPMAP_API_KEY:-}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+    volumes:
+      - travelsync_data:/app/backend/data
+      - travelsync_pdfs:/app/backend/pdfs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  travelsync_data:
+  travelsync_pdfs:
