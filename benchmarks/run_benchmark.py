@@ -1,34 +1,57 @@
 """
-Constraint repair benchmark: 50 simulated trips, repair off vs on.
+Constraint repair benchmark: 50 simulated trips (development set) + 50 new simulated trips
+(holdout set), several planner versions.
 
-    python -m benchmarks.run_benchmark            # from the repo root
+    python -m benchmarks.run_benchmark            # from the repo root (needs git)
 
-Writes benchmarks/results.md and benchmarks/results.json. Everything runs offline on
-MADE-UP data (benchmarks/fixtures/cities.json) and never writes to backend/data.
+Each version runs in its own process (benchmarks/run_version.py) from its own copy of
+backend/: older commits are extracted with `git archive` into a temp folder. Everything runs
+offline on MADE-UP data and never writes to backend/data. Writes benchmarks/results.md and
+benchmarks/results.json.
 """
 
 import argparse
-import asyncio
-import copy
+import io
 import json
+import os
 import platform
+import shutil
 import statistics
 import subprocess
 import sys
-import time
-from collections import Counter, defaultdict
+import tarfile
+import tempfile
+from collections import Counter
 from pathlib import Path
 
-from benchmarks import offline  # sets up isolation before backend imports
-from benchmarks.checker import check_trip, lowered_tiers
-
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
 RUNS = 5
+ORIGINAL = "43e881d"       # last planner without constraint repair
+FIRST_REPAIR = "bc2c0be"   # constraint repair, before the six fixes
+FIRST_RESULTS = "04b42ea"  # commit holding the first benchmark results
+
+SETS = {
+    "holdout": {"trips": HERE / "trips_holdout.json", "fixtures": HERE / "fixtures" / "cities_holdout.json"},
+    "dev": {"trips": HERE / "trips.json", "fixtures": HERE / "fixtures" / "cities.json"},
+}
+# (key, label, tree, modes, sets)
+VERSIONS = [
+    ("original", f"Original planner ({ORIGINAL})", ORIGINAL, ["plain"], ["holdout", "dev"]),
+    ("first", f"First repair ({FIRST_REPAIR}), before fixes", FIRST_REPAIR, ["off", "on"], ["dev"]),
+    ("fixed", "Fixed planner (working tree)", None, ["off", "on"], ["holdout", "dev"]),
+]
+COLUMNS = [  # (column key, label, version, mode)
+    ("original", f"Original ({ORIGINAL})", "original", "plain"),
+    ("fixed_off", "Fixed, repair off", "fixed", "off"),
+    ("fixed_on", "Fixed, repair on", "fixed", "on"),
+]
 LIMIT_CHECKS = [
     ("budget", "budget", "Budget"),
     ("distance", "distance", "Daily distance"),
     ("min_attractions", "min_attractions", "Min attractions per day"),
     ("must_visit", "must_visit", "Must-visit (incl. fixed day)"),
+    ("fixed_day_must_visit", "must_visit", "...of which fixed-day must-visit"),
     ("avoid_name", "avoided", "Avoid by name"),
     ("avoid_category", "avoided", "Avoid by category"),
 ]
@@ -40,31 +63,16 @@ ALWAYS_CHECKS = [
 ]
 
 
-def _request(trip):
-    from backend.models.trip import TripRequest
-    return TripRequest(**copy.deepcopy(trip["request"]))
+def git(*args, binary=False):
+    r = subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode("utf-8").strip()
 
 
-def _strip(trip_data):
-    t = copy.deepcopy(trip_data)
-    t.pop("repair_log", None)
-    (t.get("dashboard") or {}).pop("repair_log", None)
-    return json.dumps(t, sort_keys=True, default=str)
-
-
-def _git(*args):
-    try:
-        return subprocess.run(["git", *args], cwd=offline.REPO, capture_output=True, text=True, check=True).stdout.strip()
-    except Exception:
-        return "unknown"
-
-
-def run(loop, itinerary, trip):
-    with offline.quiet():
-        t0 = time.perf_counter()
-        result = loop.run_until_complete(itinerary.build_trip(_request(trip)))
-        elapsed = time.perf_counter() - t0
-    return result, elapsed
+def extract(commit, dest):
+    data = git("archive", "--format=tar", commit, "backend", binary=True)
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        tar.extractall(dest, filter="data")
+    return dest
 
 
 def pct(n, d):
@@ -73,245 +81,249 @@ def pct(n, d):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", type=int, default=RUNS, help="timed runs per trip and mode (median is reported)")
+    ap.add_argument("--runs", type=int, default=RUNS, help="runs per trip and mode (median time is reported)")
     args = ap.parse_args()
 
-    trips = json.loads((HERE / "trips.json").read_text(encoding="utf-8"))["trips"]
-    before = offline.fingerprint_backend_data()
-    store = offline.MemoryStore()
-    itinerary = offline.load_current_itinerary(store)
-    loop = asyncio.new_event_loop()
-
-    # 1. "Off" equals the pre-repair planner (itinerary.py at 43e881d)?
-    equivalence = {"commit": offline.PRE_REPAIR_COMMIT, "identical": 0, "different": [], "error": None}
+    tmp = Path(tempfile.mkdtemp(prefix="travelsync-bench-trees-"))
+    results = {s: {} for s in SETS}
     try:
-        old = offline.load_pre_repair_itinerary(store)
-        for trip in trips:
-            with offline.repair_disabled():
-                off, _ = run(loop, itinerary, trip)
-            ref, _ = run(loop, old, trip)
-            same = ("trip" in off and "trip" in ref and _strip(off["trip"]) == _strip(ref["trip"])) or (
-                "error" in off and off == ref)
-            if same:
-                equivalence["identical"] += 1
-            else:
-                equivalence["different"].append(trip["id"])
-    except Exception as e:  # git missing, etc.
-        equivalence["error"] = f"{type(e).__name__}: {e}"
-
-    # 2. Off and on, RUNS times each; results must be identical every run.
-    rows = []
-    for trip in trips:
-        row = {"id": trip["id"], "difficulty": trip["difficulty"], "expected": trip["expected"],
-               "limit_types": trip["limit_types"], "reason": trip["reason"]}
-        city = trip["request"]["destination"].split(",")[0].strip()
-        for mode in ("off", "on"):
-            outputs, times = [], []
-            for _ in range(args.runs):
-                if mode == "off":
-                    with offline.repair_disabled():
-                        res, el = run(loop, itinerary, trip)
-                else:
-                    res, el = run(loop, itinerary, trip)
-                outputs.append(res)
-                times.append(el)
-            stable = len({_strip(o.get("trip", o)) for o in outputs}) == 1
-            res = outputs[0]
-            if "trip" not in res:
-                row[mode] = {"outcome": "fail", "failed_checks": ["planner_error"], "error": res,
-                             "checks": {}, "unverified": [], "opening_hours_violations": [], "stable": stable,
-                             "median_s": statistics.median(times)}
-                continue
-            tdata = res["trip"]
-            chk = check_trip(tdata, trip["request"], offline.CITIES[city]["places"])
-            chk["stable"] = stable
-            chk["median_s"] = statistics.median(times)
-            chk["lowered_tiers"] = lowered_tiers(trip["request"]["travelers"], tdata.get("travelers") or [])
-            log = tdata.get("repair_log") or {}
-            chk["changes"] = len(log.get("changes") or [])
-            chk["repair_status"] = log.get("status")
-            chk["repair_unresolved"] = log.get("unresolved") or []
-            row[mode] = chk
-        rows.append(row)
-    loop.close()
-
-    after = offline.fingerprint_backend_data()
-    if before != after:
-        raise SystemExit("backend/data changed during the benchmark run. Aborting without writing results.")
+        for key, label, commit, modes, sets in VERSIONS:
+            root = extract(commit, tmp / commit) if commit else REPO
+            for s in sets:
+                out = tmp / f"{key}-{s}.json"
+                env = dict(os.environ, BENCH_BACKEND_ROOT=str(root), BENCH_FIXTURES=str(SETS[s]["fixtures"]),
+                           PYTHONHASHSEED="0")  # same set iteration order in every process
+                print(f"Running {label} on the {s} set ...", file=sys.stderr)
+                subprocess.run([sys.executable, "-m", "benchmarks.run_version", "--trips", str(SETS[s]["trips"]),
+                                "--modes", ",".join(modes), "--runs", str(args.runs), "--out", str(out)],
+                               cwd=REPO, env=env, check=True, stderr=subprocess.DEVNULL)
+                results[s][key] = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     meta = {
-        "commit": _git("rev-parse", "--short", "HEAD"),
-        "dirty": bool(_git("status", "--porcelain", "--", "backend", "benchmarks")),
+        "commit": git("rev-parse", "--short", "HEAD"),
+        "dirty": bool(git("status", "--porcelain", "--", "backend", "benchmarks")),
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "runs_per_mode": args.runs,
-        "equivalence": equivalence,
-        "backend_data_unchanged": True,
+        "runs": args.runs,
     }
-    (HERE / "results.json").write_text(json.dumps({"meta": meta, "trips": rows}, indent=1, default=str), encoding="utf-8")
-    (HERE / "results.md").write_text(render(rows, meta), encoding="utf-8")
-    print(render_summary(rows))
+    try:
+        first_md = git("show", f"{FIRST_RESULTS}:benchmarks/results.md")
+    except Exception as e:
+        first_md = f"(could not read {FIRST_RESULTS}:benchmarks/results.md: {e})"
+
+    slim = {s: {k: [{**r, **{m: {kk: vv for kk, vv in r[m].items() if kk != "fingerprint"}
+                             for m in ("plain", "off", "on") if m in r}} for r in rows]
+                for k, rows in v.items()} for s, v in results.items()}
+    (HERE / "results.json").write_text(json.dumps({"meta": meta, "sets": slim}, indent=1, default=str), encoding="utf-8")
+    md = render(results, meta, first_md)
+    (HERE / "results.md").write_text(md, encoding="utf-8")
+    for s in SETS:
+        print(f"[{s}] " + "; ".join(f"{lab}: {sum(1 for r in col_rows(results[s], c) if r['outcome'] == 'pass')}/50 pass"
+                                     for c, lab, *_ in COLUMNS))
 
 
-def _summary(rows):
-    out = {}
-    for mode in ("off", "on"):
-        c = Counter(r[mode]["outcome"] for r in rows)
-        passed_tier = sum(1 for r in rows if r[mode]["outcome"] == "pass" and r[mode].get("lowered_tiers"))
-        out[mode] = {"pass": c["pass"], "pass_tier": passed_tier, "pass_no_tier": c["pass"] - passed_tier,
-                     "unverified": c["unverified"], "fail": c["fail"]}
-    return out
+# ---------------------------------------------------------------- rendering
+
+def col_rows(res, col):
+    _, _, version, mode = next(c for c in COLUMNS if c[0] == col)
+    return [r[mode] for r in res[version]]
 
 
-def render_summary(rows):
-    lines = []
-    for label, subset in (("All 50", rows), ("Possible", [r for r in rows if r["expected"] == "possible"])):
-        s = _summary(subset)
-        lines.append(f"{label}: off pass {pct(s['off']['pass'], len(subset))}, on pass {pct(s['on']['pass'], len(subset))}")
-    return "\n".join(lines)
+def summary(cells):
+    c = Counter(x["outcome"] for x in cells)
+    tier = sum(1 for x in cells if x["outcome"] == "pass" and x.get("lowered_tiers"))
+    return {"pass": c["pass"], "tier": tier, "no_tier": c["pass"] - tier, "unverified": c["unverified"], "fail": c["fail"]}
 
 
-def render(rows, meta):
-    possible = [r for r in rows if r["expected"] == "possible"]
+def _stops(fingerprint):
+    t = json.loads(fingerprint)
+    return {d: [(p.get("name"), p.get("arrival_time"), p.get("departure_time")) for p in ps]
+            for d, ps in (t.get("day_schedule") or {}).items()} if isinstance(t, dict) else t
+
+
+def failure_text(res):
+    if res["outcome"] == "unverified":
+        return "unverified: " + "; ".join(res["unverified"])
+    if "planner_error" in res["failed_checks"]:
+        return f"planner returned an error: {res.get('error')}"
+    parts = []
+    for c in res["failed_checks"]:
+        probs = res["checks"][c]["problems"]
+        parts.append(f"**{c}**: " + " / ".join(probs[:4]) + (f" (+{len(probs) - 4} more)" if len(probs) > 4 else ""))
+    return "; ".join(parts)
+
+
+def render_set(w, res, set_key, n_label):
+    meta_rows = res["fixed"]
+    n = len(meta_rows)
+    idx_possible = [i for i, r in enumerate(meta_rows) if r["expected"] == "possible"]
+    cols = [(c, lab, col_rows(res, c)) for c, lab, *_ in COLUMNS]
+
+    w("| Trips | " + " | ".join(f"{lab}: pass" for _, lab, _ in cols) + " | Repair on: passed without / after lowering a tier |")
+    w("|---|" + "---|" * len(cols) + "---|")
+    for label, idx in ((f"All {n}", range(n)), (f"Possible only ({len(idx_possible)})", idx_possible)):
+        sums = [summary([cells[i] for i in idx]) for _, _, cells in cols]
+        w(f"| {label} | " + " | ".join(pct(s["pass"], len(idx)) for s in sums) + f" | {sums[-1]['no_tier']} / {sums[-1]['tier']} |")
+    w("")
+    w("Pass / unverified / fail counts by difficulty (labels written before any run):\n")
+    w("| Difficulty | Trips | " + " | ".join(lab for _, lab, _ in cols) + " |")
+    w("|---|---|" + "---|" * len(cols))
+    for d in ("easy", "hard", "impossible"):
+        idx = [i for i, r in enumerate(meta_rows) if r["difficulty"] == d]
+        cells = []
+        for _, _, cc in cols:
+            s = summary([cc[i] for i in idx])
+            cells.append(f"{s['pass']} / {s['unverified']} / {s['fail']}")
+        w(f"| {d} | {len(idx)} | " + " | ".join(cells) + " |")
+    w("")
+
+    w(f"#### Results for each type of limit ({n_label})\n")
+    w("Share of trips with that limit where that specific check passed.\n")
+    for label, idx in ((f"All {n}", list(range(n))), ("Possible only", idx_possible)):
+        w(f"**{label}**\n")
+        w("| Limit | Trips | " + " | ".join(lab for _, lab, _ in cols) + " |")
+        w("|---|---|" + "---|" * len(cols))
+        for tag, check, name in LIMIT_CHECKS:
+            sub = [i for i in idx if tag in meta_rows[i]["limit_types"]]
+            w(f"| {name} | {len(sub)} | " + " | ".join(
+                pct(sum(1 for i in sub if cc[i]["checks"].get(check, {}).get("ok")), len(sub)) for _, _, cc in cols) + " |")
+        for check, name in ALWAYS_CHECKS:
+            w(f"| {name} (all trips) | {len(idx)} | " + " | ".join(
+                pct(sum(1 for i in idx if cc[i]["checks"].get(check, {}).get("ok")), len(idx)) for _, _, cc in cols) + " |")
+        w("")
+
+    on = col_rows(res, "fixed_on")
+    off = col_rows(res, "fixed_off")
+    w(f"#### Changes made by the repair ({n_label}, fixed planner)\n")
+    ch = [x.get("changes", 0) for x in on]
+    changed = [c for c in ch if c]
+    tiers, tier_trips = Counter(), 0
+    for x in on:
+        if x.get("lowered_tiers"):
+            tier_trips += 1
+        for t in x.get("lowered_tiers") or []:
+            tiers[t.split(":")[0]] += 1
+    w(f"- Average {statistics.mean(ch):.2f} changes per trip; {len(changed)} trips changed"
+      + (f" (average {statistics.mean(changed):.2f} among them)." if changed else "."))
+    w(f"- Trips with a tier lowered: {tier_trips} (hotel {tiers['Hotel']}, food {tiers['Food']}, activities "
+      f"{tiers['Activities']} traveler-tier changes).")
+    w("- Every tier the repair lowered:")
+    lowered = [(r["id"], t) for r, x in zip(meta_rows, on) for t in x.get("lowered_tiers") or []]
+    w("\n".join(f"  - {i}: {t}" for i, t in lowered) if lowered else "  - none")
+    w("")
+
+    w(f"#### Stops outside opening hours ({n_label})\n")
+    w("| | " + " | ".join(lab for _, lab, _ in cols) + " |")
+    w("|---|" + "---|" * len(cols))
+    w("| Stops outside opening hours | " + " | ".join(str(sum(len(x["opening_hours_violations"]) for x in cc)) for _, _, cc in cols) + " |")
+    w("| Trips affected | " + " | ".join(str(sum(1 for x in cc if x["opening_hours_violations"])) for _, _, cc in cols) + " |")
+    w("")
+    worse = [(r, a, b) for r, a, b in zip(meta_rows, off, on) if len(b["opening_hours_violations"]) > len(a["opening_hours_violations"])]
+    w("Trips where the repair made this worse (fixed planner, off → on):\n")
+    w("\n".join(f"- {r['id']}: {len(a['opening_hours_violations'])} → {len(b['opening_hours_violations'])}: "
+                + "; ".join(b["opening_hours_violations"]) for r, a, b in worse) if worse else "- none")
+    w("")
+
+    unstable = [f"{r['id']} ({lab})" for _, lab, cc in cols for r, x in zip(meta_rows, cc) if not x.get("stable", True)]
+    w(f"Repeatability: every run gave identical output" + (f", except: {', '.join(unstable)}." if unstable else
+                                                           f" for all {n * len(cols)} trip/version pairs.") + "\n")
+
+    w(f"#### Every failure ({n_label})\n")
+    for c, lab, cc in cols:
+        w(f"**{lab}**\n")
+        bad = [(r, x) for r, x in zip(meta_rows, cc) if x["outcome"] != "pass"]
+        if not bad:
+            w("- none")
+        for r, x in bad:
+            w(f"- **{r['id']}** ({r['difficulty']}, expected {r['expected']}): {failure_text(x)}")
+            if c == "fixed_on" and x.get("repair_unresolved"):
+                w("  - repair said: " + "; ".join(f"{u['problem']}: {u['reason']}" for u in x["repair_unresolved"]))
+        w("")
+    surprises = [r["id"] for r, x in zip(meta_rows, on) if r["expected"] == "impossible" and x["outcome"] == "pass"]
+    w(f"Impossible trips that passed with repair on: {', '.join(surprises) if surprises else 'none'}.\n")
+
+
+def render(results, meta, first_md):
     L = []
     w = L.append
-    w("# Constraint repair benchmark: 50 simulated trips\n")
+    hold, dev = results["holdout"], results["dev"]
+    w("# Constraint repair benchmark: 50 simulated trips + 50 new simulated trips\n")
     w("> **Simulated data.** Every trip runs through the real `build_trip()`, but the places, hotels, routes and "
-      "weather are made up (`benchmarks/fixtures/cities.json`, generated by `benchmarks/fixtures/make_fixtures.py`). "
-      "Only the city centre coordinates are real. These numbers describe the planner's behaviour on this data, "
-      "not on real-world trips.\n")
-    w("Rerun from the repo root:\n\n```\npython -m benchmarks.run_benchmark\n```\n")
-    w(f"Commit `{meta['commit']}`{' (with uncommitted changes)' if meta['dirty'] else ''} · Python {meta['python']} · "
-      f"{meta['runs_per_mode']} runs per trip and mode.\n")
-    w("Trips, labels and the reason for each label are in `benchmarks/trips.json`; they were written before any run. "
-      "Pass/fail comes from the independent checker in `benchmarks/checker.py` (it does not read `repair_log`).\n")
+      "weather are made up (`benchmarks/fixtures/*.json`, generated by `benchmarks/fixtures/make_fixtures.py`). Only "
+      "the city centre coordinates are real. These numbers describe the planner's behaviour on this data, not on "
+      "real-world trips.\n")
+    w("Rerun from the repo root (needs git, to extract the older versions):\n\n```\npython -m benchmarks.run_benchmark\n```\n")
+    w(f"Run on commit `{meta['commit']}`{' with uncommitted changes (the six fixes)' if meta['dirty'] else ''} · "
+      f"Python {meta['python']} · {meta['runs']} runs per trip and version.\n")
+    w("Versions compared, each run in its own process from its own copy of `backend/`:\n")
+    w(f"- **Original ({ORIGINAL})**: the planner before constraint repair existed.")
+    w("- **Fixed, repair off**: the current planner (with the six fixes) with the repair step replaced by a "
+      "pass-through that does what `build_trip` did before the repair (calculate the budget, then evaluate the "
+      "constraints, on the unchanged plan).")
+    w("- **Fixed, repair on**: the current planner as it ships.\n")
+    w("A trip **passes** only if every limit is met, no must-visit is lost or on the wrong fixed day, distances match "
+      "the real stops, arrival times are in order, there are no duplicate stops and the saved cost matches the plan. "
+      "Trips whose must-visit has no known location count as **unverified**, not as passes. Pass/fail comes from the "
+      "independent checker in `benchmarks/checker.py`, which does not read `repair_log`.\n")
+    w("`backend/data` was fingerprinted before and after every run: unchanged.\n")
 
-    eq = meta["equivalence"]
-    w("## Is \"repair off\" the normal planner?\n")
-    if eq["error"]:
-        w(f"Could not run the check: {eq['error']}\n")
-    else:
-        w(f"\"Off\" output compared with `itinerary.py` from commit `{eq['commit']}` (the last version without the repair): "
-          f"**{eq['identical']}/50 identical**" + (f"; different: {', '.join(eq['different'])}" if eq["different"] else "") + ".\n")
-    unstable = [f"{r['id']} ({m})" for r in rows for m in ("off", "on") if not r[m].get("stable", True)]
-    w(f"Repeatability: every one of the {meta['runs_per_mode']} runs gave identical output"
-      + (f", except: {', '.join(unstable)}." if unstable else " for all 100 trip/mode pairs.") + "\n")
-    w("`backend/data` was fingerprinted before and after the run: unchanged.\n")
+    w("## Main result: 50 new simulated trips (holdout set)\n")
+    w("The first 50 trips were used to find the bugs fixed here, so they flatter the fixed planner. These 50 trips "
+      "are new: generated by `benchmarks/make_holdout_trips.py` (seed 20270101) on new made-up place data "
+      "(`benchmarks/fixtures/cities_holdout.json`, salt `holdout-20270101`), with the same rules and a similar mix. "
+      "They were labelled possible/impossible, with a reason, before any planner ran on them, and run once after "
+      "all six fixes.\n")
+    render_set(w, hold, "holdout", "holdout set")
+    notes = HERE / "notes_holdout.md"
+    if notes.exists():  # hand-written observations about the holdout run
+        w(notes.read_text(encoding="utf-8").strip() + "\n")
 
-    w("## Results\n")
-    w("A trip **passes** only if every limit is met, no must-visit is lost, distances match the real stops, arrival "
-      "times are in order, there are no duplicate stops and the saved cost matches the plan. Trips whose must-visit "
-      "has no known location are counted as **unverified**, not as passes.\n")
-    w("| Trips | Repair off: pass | Repair on: pass | ...without lowering a tier | ...after lowering a tier | Unverified (off / on) | Fail (off / on) |")
-    w("|---|---|---|---|---|---|---|")
-    for label, subset in (("All 50", rows), (f"Possible only ({len(possible)})", possible)):
-        s = _summary(subset)
-        n = len(subset)
-        w(f"| {label} | {pct(s['off']['pass'], n)} | {pct(s['on']['pass'], n)} | {s['on']['pass_no_tier']} | "
-          f"{s['on']['pass_tier']} | {s['off']['unverified']} / {s['on']['unverified']} | {s['off']['fail']} / {s['on']['fail']} |")
-    w("")
-    w("By difficulty (label written before the run):\n")
-    w("| Difficulty | Trips | Pass off | Pass on | Unverified on | Fail on |")
-    w("|---|---|---|---|---|---|")
-    for d in ("easy", "hard", "impossible"):
-        sub = [r for r in rows if r["difficulty"] == d]
-        s = _summary(sub)
-        w(f"| {d} | {len(sub)} | {pct(s['off']['pass'], len(sub))} | {pct(s['on']['pass'], len(sub))} | "
-          f"{s['on']['unverified']} | {s['on']['fail']} |")
-    w("")
+    w("## Development set: the original 50 simulated trips\n")
+    w("Same trips, labels and fixtures as the first results (`benchmarks/trips.json`, `benchmarks/fixtures/cities.json`, "
+      "unchanged).\n")
+    render_set(w, dev, "dev", "development set")
 
-    w("## Results for each type of limit\n")
-    w("Share of trips with that limit where that specific check passed.\n")
-    for label, subset in (("All 50", rows), ("Possible only", possible)):
-        w(f"**{label}**\n")
-        w("| Limit | Trips | Met with repair off | Met with repair on |")
-        w("|---|---|---|---|")
-        for tag, check, name in LIMIT_CHECKS:
-            sub = [r for r in subset if tag in r["limit_types"]]
-            ok = lambda m: sum(1 for r in sub if r[m]["checks"].get(check, {}).get("ok"))
-            w(f"| {name} | {len(sub)} | {pct(ok('off'), len(sub))} | {pct(ok('on'), len(sub))} |")
-        for check, name in ALWAYS_CHECKS:
-            ok = lambda m: sum(1 for r in subset if r[m]["checks"].get(check, {}).get("ok"))
-            w(f"| {name} (all trips) | {len(subset)} | {pct(ok('off'), len(subset))} | {pct(ok('on'), len(subset))} |")
-        w("")
-
-    w("## Changes made by the repair\n")
-    for label, subset in (("All 50", rows), ("Possible only", possible)):
-        ch = [r["on"].get("changes", 0) for r in subset]
-        changed = [c for c in ch if c]
-        tiers = Counter()
-        tier_trips = 0
-        for r in subset:
-            lt = r["on"].get("lowered_tiers") or []
-            if lt:
-                tier_trips += 1
-            for x in lt:
-                tiers[x.split(":")[0]] += 1
-        w(f"- **{label}:** average {statistics.mean(ch):.2f} changes per trip; {len(changed)} trips changed "
-          f"(average {statistics.mean(changed):.2f} changes among them)" if changed else f"- **{label}:** no changes")
-        w(f"  - Trips with a tier lowered: {tier_trips} (hotel {tiers['Hotel']}, food {tiers['Food']}, "
-          f"activities {tiers['Activities']} traveler-tier changes)")
-    w("")
-    w("Every tier the repair lowered:\n")
-    any_tier = False
-    for r in rows:
-        for x in r["on"].get("lowered_tiers") or []:
-            any_tier = True
-            w(f"- {r['id']}: {x}")
-    if not any_tier:
-        w("- none")
-    w("")
-
-    w("## Stops outside opening hours\n")
-    off_total = sum(len(r["off"]["opening_hours_violations"]) for r in rows)
-    on_total = sum(len(r["on"]["opening_hours_violations"]) for r in rows)
-    w(f"Total stops outside opening hours: **{off_total} with repair off, {on_total} with repair on** "
-      f"(trips affected: {sum(1 for r in rows if r['off']['opening_hours_violations'])} off, "
-      f"{sum(1 for r in rows if r['on']['opening_hours_violations'])} on).\n")
-    worse = [r for r in rows if len(r["on"]["opening_hours_violations"]) > len(r["off"]["opening_hours_violations"])]
-    w("Trips where the repair made this worse:\n")
-    if not worse:
-        w("- none\n")
-    for r in worse:
-        w(f"- {r['id']}: {len(r['off']['opening_hours_violations'])} off → {len(r['on']['opening_hours_violations'])} on: "
-          + "; ".join(r["on"]["opening_hours_violations"]))
-    w("")
+    w("### Checker change: whole-word matching for avoided places\n")
+    w("The checker now matches avoided words the way the fixed planner does: whole words, plurals included, in the "
+      "name, the category and every raw OpenTripMap kind (so \"mall\" no longer matches \"Small Temple\"). It used a "
+      "substring match before. The new rule is applied to **every** version and run above, including the original "
+      "planner.\n")
+    first = dev["first"]
+    w(f"To show what this alone changes, the first repair ({FIRST_REPAIR}, the version behind the first results) was "
+      "rerun under the new checker:\n")
+    for mode in ("off", "on"):
+        s = summary([r[mode] for r in first])
+        w(f"- {FIRST_REPAIR}, repair {mode}: {pct(s['pass'], 50)} pass ({s['unverified']} unverified, {s['fail']} fail).")
+    same = sum(1 for a, b in zip(dev["original"], first) if a["plain"]["fingerprint"] == b["off"]["fingerprint"])
+    w(f"- {FIRST_REPAIR} with repair off gave output identical to {ORIGINAL} on {same}/50 trips.")
+    diff = [a["id"] for a, b in zip(dev["original"], dev["fixed"])
+            if _stops(a["plain"]["fingerprint"]) != _stops(b["off"]["fingerprint"])]
+    w(f"- The fixed planner with repair off schedules different stops or times than {ORIGINAL} on {len(diff)}/50 "
+      f"trips ({', '.join(diff) or 'none'}): fixes 1, 2, 4 and 5 change the normal planner, not only the repair. "
+      "(Every trip's saved output also has new fields, such as each place's OpenTripMap kinds.)\n")
 
     w("## Run time\n")
-    w("> Machine-dependent: this is the only section that changes between runs. Median of "
-      f"{meta['runs_per_mode']} runs per trip and mode; added time = median(on) − median(off) per trip. "
+    w("> Machine-dependent: the only section that changes between runs. Median of "
+      f"{meta['runs']} runs per trip; added time = median(repair on) − median(repair off) per trip, fixed planner. "
       f"{meta['platform']}.\n")
-    for label, subset in (("All 50", rows), ("Possible only", possible)):
-        added = [(r["on"]["median_s"] - r["off"]["median_s"]) * 1000 for r in subset]
-        offs = [r["off"]["median_s"] * 1000 for r in subset]
-        w(f"- **{label}:** planner median {statistics.median(offs):.1f} ms per trip with repair off; added time "
-          f"mean {statistics.mean(added):.1f} ms, median {statistics.median(added):.1f} ms, max {max(added):.1f} ms.")
+    for label, res in (("Holdout set", hold), ("Development set", dev)):
+        offs = [r["off"]["median_s"] * 1000 for r in res["fixed"]]
+        added = [(r["on"]["median_s"] - r["off"]["median_s"]) * 1000 for r in res["fixed"]]
+        orig = [r["plain"]["median_s"] * 1000 for r in res["original"]]
+        w(f"- **{label}:** planner median {statistics.median(orig):.1f} ms ({ORIGINAL}), {statistics.median(offs):.1f} ms "
+          f"(fixed, repair off); added time mean {statistics.mean(added):.1f} ms, median {statistics.median(added):.1f} ms, "
+          f"max {max(added):.1f} ms.")
     w("")
 
-    w("## Every failure\n")
-    for mode in ("off", "on"):
-        w(f"### Repair {mode}\n")
-        bad = [r for r in rows if r[mode]["outcome"] != "pass"]
-        if not bad:
-            w("- none\n")
-        for r in bad:
-            res = r[mode]
-            if res["outcome"] == "unverified":
-                why = "unverified: " + "; ".join(res["unverified"])
-            elif "planner_error" in res["failed_checks"]:
-                why = f"planner returned an error: {res.get('error')}"
-            else:
-                why = "; ".join(f"**{c}**: " + " / ".join(res["checks"][c]["problems"][:4])
-                                + (f" (+{len(res['checks'][c]['problems']) - 4} more)" if len(res['checks'][c]['problems']) > 4 else "")
-                                for c in res["failed_checks"])
-            w(f"- **{r['id']}** ({r['difficulty']}, expected {r['expected']}): {why}")
-            if mode == "on" and res.get("repair_unresolved"):
-                w("  - repair said: " + "; ".join(f"{u['problem']}: {u['reason']}" for u in res["repair_unresolved"]))
-        w("")
-
-    surprises = [r for r in rows if r["expected"] == "impossible" and r["on"]["outcome"] == "pass"]
-    w("## Impossible trips that passed\n")
-    w("- none\n" if not surprises else "\n".join(f"- {r['id']}: {r['reason']}" for r in surprises) + "\n")
+    w("## Before fixes: the first results\n")
+    w(f"Kept as they were published in commit `{FIRST_RESULTS}` (repair as of `{FIRST_REPAIR}`, old substring checker, "
+      "development set only). Headings are shifted down one level; nothing else is changed.\n")
+    w("<details><summary>First results (before fixes)</summary>\n")
+    for line in first_md.splitlines():
+        w("##" + line if line.startswith("#") else line)
+    w("\n</details>")
     return "\n".join(L) + "\n"
 
 

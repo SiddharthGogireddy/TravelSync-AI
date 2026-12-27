@@ -13,7 +13,8 @@ Outcome per trip:
 """
 
 import math
-from typing import Any, Dict, List
+import re
+from typing import Any, Dict, List, Optional
 
 from backend.services.planner.budget_constants import (
     ACTIVITY_COST, EMERGENCY_PERCENT, FOOD_COST, HOTEL_COST, TRANSPORT_COST,
@@ -25,6 +26,32 @@ LIMIT_TOL_KM = 0.01
 
 def _norm(s: Any) -> str:
     return str(s or "").strip().lower()
+
+
+# Avoid rule (whole words, simple plurals) over name, category and every raw OpenTripMap kind.
+# Written independently of backend/services/planner/constraint_engine.py on purpose.
+def _base(word: str) -> str:
+    for suffix, repl, min_len in (("ies", "y", 5), ("ches", "ch", 5), ("shes", "sh", 5), ("sses", "ss", 5),
+                                  ("xes", "x", 5), ("zes", "z", 5)):
+        if len(word) >= min_len and word.endswith(suffix):
+            return word[: -len(suffix)] + repl
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _words(text: Any) -> List[str]:
+    return [_base(w) for w in re.findall(r"[a-z0-9]+", str(text or "").lower())]
+
+
+def avoided_by(name: Any, category: Any, kinds: Any, keywords: List[str]) -> Optional[str]:
+    fields = [_words(name), _words(category)] + [_words(k) for k in str(kinds or "").split(",") if k.strip()]
+    for kw in keywords:
+        phrase = _words(kw)
+        n = len(phrase)
+        if n and any(f[i:i + n] == phrase for f in fields for i in range(len(f) - n + 1)):
+            return kw
+    return None
 
 
 def _km(a: Dict[str, Any], b: Dict[str, Any]) -> float:
@@ -94,6 +121,7 @@ def check_trip(trip: Dict[str, Any], request: Dict[str, Any], city_places: List[
     constraints = request.get("constraints") or {}
     checks: Dict[str, Dict[str, Any]] = {}
     known_names = {_norm(p["name"]) for p in city_places}
+    kinds_by_name = {_norm(p["name"]): p.get("kinds", "") for p in city_places}
 
     def record(name, problems):
         checks[name] = {"ok": not problems, "problems": problems}
@@ -126,14 +154,15 @@ def check_trip(trip: Dict[str, Any], request: Dict[str, Any], city_places: List[
         record("min_attractions", [f"Day {d} has {len(p)} stops (minimum {minimum})"
                                    for d, p in schedule.items() if len(p) < minimum])
 
-    # Avoided places: name OR category contains the avoided word
+    # Avoided places: an avoided word (whole word, plurals allowed) in the name, category or any raw kind
     avoid = [a for a in (constraints.get("locations_to_avoid") or constraints.get("avoided_locations") or []) if str(a).strip()]
     if avoid:
-        record("avoided", [
-            f"Day {d}: {p.get('name')} [{p.get('category')}] matches avoided '{a}'"
-            for d, p in stops for a in avoid
-            if _norm(a) in _norm(p.get("name")) or _norm(a) in _norm(p.get("category"))
-        ])
+        problems = []
+        for d, p in stops:
+            kw = avoided_by(p.get("name"), p.get("category"), kinds_by_name.get(_norm(p.get("name")), ""), avoid)
+            if kw:
+                problems.append(f"Day {d}: {p.get('name')} [{p.get('category')}] matches avoided '{kw}'")
+        record("avoided", problems)
 
     # Must-visits: none lost, fixed days respected, locations verified
     must = list(constraints.get("must_visit_locations") or constraints.get("must_visit") or [])

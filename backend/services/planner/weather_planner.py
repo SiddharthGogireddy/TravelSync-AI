@@ -90,6 +90,7 @@ def replan_trip_for_weather(
     weather_summary: Optional[List[Dict[str, Any]]],
     available_places: Optional[List[Dict[str, Any]]] = None,
     mandatory_names: Optional[Any] = None,
+    fixed_day_names: Optional[Any] = None,
 ) -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, Any]]:
     """
     Adapts itinerary for severe weather:
@@ -109,6 +110,13 @@ def replan_trip_for_weather(
 
     updated_schedule = {day: list(places) for day, places in day_schedule.items()}
     days = list(updated_schedule.keys())
+
+    fixed_names = [str(n).strip().lower() for n in (fixed_day_names or []) if str(n).strip()]
+
+    def is_fixed_day(place: Dict[str, Any]) -> bool:
+        # Must-visits the traveler pinned to a specific day are never moved to another day.
+        name = (place.get("name") or "").strip().lower()
+        return any(n in name for n in fixed_names)
 
     used_names = set()
     for plist in updated_schedule.values():
@@ -148,8 +156,9 @@ def replan_trip_for_weather(
 
             # This place is outdoor on a severe weather day!
             # Strategy 1: Attempt to swap with an indoor activity on a clear/favorable future or past day
+            # (never for a fixed-day must-visit, and never pulling one off its own day).
             swapped = False
-            for other_idx, other_day in enumerate(days):
+            for other_idx, other_day in enumerate(days if not is_fixed_day(place) else []):
                 if other_day == day_number or other_idx >= len(weather_summary):
                     continue
 
@@ -158,7 +167,7 @@ def replan_trip_for_weather(
                     # Look for an indoor activity on that favorable day to swap
                     other_places = updated_schedule[other_day]
                     for other_p_idx, other_p in enumerate(other_places):
-                        if is_indoor_place(other_p):
+                        if is_indoor_place(other_p) and not is_fixed_day(other_p):
                             # Swap them!
                             other_places[other_p_idx] = place
                             new_day_places.append(other_p)
@@ -180,7 +189,7 @@ def replan_trip_for_weather(
             if swapped:
                 continue
 
-            is_mandatory = bool(
+            is_mandatory = is_fixed_day(place) or bool(
                 place.get("is_mandatory")
                 or place.get("mandatory")
                 or place.get("is_must_visit")

@@ -1,12 +1,15 @@
 """
 Offline, isolated environment for running the real build_trip().
 
-- External data comes from benchmarks/fixtures/cities.json (MADE-UP places, hotels and
-  weather; only city centres are real). Routes are MADE UP too: straight-line distance
+- External data comes from a fixtures file (default benchmarks/fixtures/cities.json;
+  BENCH_FIXTURES selects another). MADE-UP places, hotels and weather; only city centres
+  are real. Routes are MADE UP too: straight-line distance
   x 1.3 at 55 km/h, with a 6-point straight geometry.
 - save_trip is replaced by an in-memory store, and every storage path / database env var
   points to a temp folder. backend/data is fingerprinted before and after; any change
   raises an error.
+- BENCH_BACKEND_ROOT runs a different copy of the backend (e.g. extracted from an older
+  commit) instead of the working tree.
 """
 
 import contextlib
@@ -24,9 +27,11 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-FIXTURES = json.loads((REPO / "benchmarks" / "fixtures" / "cities.json").read_text(encoding="utf-8"))
+FIXTURES_PATH = Path(os.environ.get("BENCH_FIXTURES") or REPO / "benchmarks" / "fixtures" / "cities.json")
+FIXTURES = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
 CITIES = FIXTURES["cities"]
 BACKEND_DATA = REPO / "backend" / "data"
+BACKEND_ROOT = Path(os.environ.get("BENCH_BACKEND_ROOT") or REPO)
 PRE_REPAIR_COMMIT = "43e881d"  # last itinerary.py without constraint repair
 
 _TMP = Path(tempfile.mkdtemp(prefix="travelsync-bench-"))
@@ -39,6 +44,8 @@ for var, name in [
     os.environ[var] = str(_TMP / name)
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
+if str(BACKEND_ROOT) != str(REPO):
+    sys.path.insert(0, str(BACKEND_ROOT))  # its backend/ package wins over the working tree's
 
 
 def fingerprint_backend_data() -> str:
@@ -113,8 +120,14 @@ def load_current_itinerary(store):
     import backend.services.storage.trip_store as trip_store
     trip_store.FILE = _TMP / "trips.json"
     mod = importlib.import_module("backend.services.planner.itinerary")
+    if not Path(mod.__file__).resolve().is_relative_to(BACKEND_ROOT.resolve()):
+        raise RuntimeError(f"Loaded {mod.__file__}, expected a backend under {BACKEND_ROOT}")
     _patch_module(mod, store)
     return mod
+
+
+def has_repair() -> bool:
+    return importlib.util.find_spec("backend.services.planner.constraint_repair") is not None
 
 
 def load_pre_repair_itinerary(store):

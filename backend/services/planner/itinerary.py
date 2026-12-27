@@ -57,6 +57,7 @@ async def build_trip(request, owner_id=None):
     from backend.services.planner.constraint_engine import (
         validate_constraints,
         filter_avoided_locations,
+        get_avoid_keywords,
     )
     is_valid_constraints, constraint_errors = validate_constraints(constraints_dict)
     if not is_valid_constraints:
@@ -110,7 +111,8 @@ async def build_trip(request, owner_id=None):
     )
     places, excluded_places = filter_avoided_locations(
         places,
-        constraints_dict.get("locations_to_avoid")
+        get_avoid_keywords(constraints_dict),
+        protected_names=[visit.name for visit in mandatory_visits],
     )
     print("Raw places after constraint filtering:", len(places))
     route = await get_route(
@@ -176,6 +178,8 @@ async def build_trip(request, owner_id=None):
                 .split(",")[0]
                 .replace("_", " ")
                 .title(),
+                # Raw OpenTripMap kinds, kept so avoid checks can match any kind, not only the first.
+                "kinds": place.get("kinds", ""),
                 "distance_km": round(
                     place.get("dist", 0) / 1000,
                     2,
@@ -293,6 +297,11 @@ async def build_trip(request, owner_id=None):
         weather_summary,
         available_places=matched_places,
         mandatory_names=mandatory_names,
+        fixed_day_names={
+            visit.name.strip().lower()
+            for visit in mandatory_visits
+            if getattr(visit, "day", None)
+        },
     )
 
     from backend.services.planner.opening_hours_scheduler import apply_opening_hours_to_schedule

@@ -57,30 +57,82 @@ def validate_constraints(constraints: Any) -> Any:
 
 
 
-def filter_avoided_locations(places: List[Dict[str, Any]], locations_to_avoid: Optional[List[str]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _singular(word: str) -> str:
+    """Reduces simple English plurals so 'museums' matches 'museum' and 'galleries' matches 'gallery'."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 4 and word.endswith(("ches", "shes", "sses", "xes", "zes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _word_tokens(text: Any) -> List[str]:
+    return [_singular(w) for w in _WORD_RE.findall(str(text or "").lower())]
+
+
+def _contains_phrase(tokens: List[str], phrase: List[str]) -> bool:
+    n = len(phrase)
+    return n > 0 and any(tokens[i:i + n] == phrase for i in range(len(tokens) - n + 1))
+
+
+def get_avoid_keywords(constraints: Optional[Dict[str, Any]]) -> List[str]:
+    """Avoided keywords from either constraint field name."""
+    constraints = constraints or {}
+    raw = constraints.get("locations_to_avoid") or constraints.get("avoided_locations") or []
+    return [str(a).strip() for a in raw if str(a).strip()]
+
+
+def avoid_match(place: Dict[str, Any], locations_to_avoid: Optional[List[str]]) -> Optional[str]:
     """
-    Hard constraint: excludes attractions matching avoided keywords, places, or categories.
+    The single avoid rule used by the place filter, the constraint check and the repair.
+
+    Returns the first avoided keyword that matches the place, else None. A keyword matches
+    when its words appear as whole words (plurals allowed) in the place name, its category,
+    or any one of its raw OpenTripMap 'kinds' (e.g. 'historic_architecture').
     """
     if not locations_to_avoid:
-        return places, []
+        return None
+    kinds = place.get("kinds") or ""
+    kind_list = kinds if isinstance(kinds, (list, tuple)) else str(kinds).split(",")
+    fields = [_word_tokens(place.get("name")), _word_tokens(place.get("category"))]
+    fields += [_word_tokens(k) for k in kind_list if str(k).strip()]
+    for keyword in locations_to_avoid:
+        phrase = _word_tokens(keyword)
+        if phrase and any(_contains_phrase(f, phrase) for f in fields):
+            return str(keyword).strip()
+    return None
 
-    avoid_keywords = [a.strip().lower() for a in locations_to_avoid if a.strip()]
-    if not avoid_keywords:
+
+def is_must_visit_name(place_name: Any, must_visit_names: Optional[List[Any]]) -> bool:
+    """Must-visit matching used across the planner: the requested name appears in the place name."""
+    name = str(place_name or "").strip().lower()
+    return any(str(m).strip().lower() and str(m).strip().lower() in name for m in (must_visit_names or []))
+
+
+def filter_avoided_locations(
+    places: List[Dict[str, Any]],
+    locations_to_avoid: Optional[List[str]],
+    protected_names: Optional[List[Any]] = None,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Hard constraint: excludes places matching an avoided keyword (see avoid_match).
+    Places named as must-visits (protected_names) are kept: must-visits take priority,
+    and the conflict is reported by evaluate_constraints_satisfaction.
+    """
+    keywords = [str(a).strip() for a in (locations_to_avoid or []) if str(a).strip()]
+    if not keywords:
         return places, []
 
     allowed = []
     excluded = []
 
     for place in places:
-        name_lower = place.get("name", "").lower()
-        cat_lower = place.get("category", "").lower()
-
-        is_avoided = any(
-            kw in name_lower or kw in cat_lower or name_lower in kw
-            for kw in avoid_keywords
-        )
-
-        if is_avoided:
+        if avoid_match(place, keywords) and not is_must_visit_name(place.get("name"), protected_names):
             excluded.append(place)
         else:
             allowed.append(place)
@@ -159,19 +211,6 @@ def evaluate_constraints_satisfaction(
         if not attr_violated:
             satisfied.append(f"Minimum {min_attr} attractions per day")
 
-    # 4. Audit Locations to Avoid
-    avoid_locs = list(constraints.get("locations_to_avoid") or constraints.get("avoided_locations") or [])
-    leaked_avoided = []
-    if avoid_locs:
-        scheduled_names = [p["name"].lower() for day_places in schedule.values() for p in day_places]
-        leaked_avoided = [kw for kw in avoid_locs if any(str(kw).lower() in name for name in scheduled_names)]
-        if leaked_avoided:
-            unsatisfied.append(f"Avoided locations: {', '.join(leaked_avoided)}")
-            explanations.append(f"Locations matching avoided list appeared in schedule: {', '.join(leaked_avoided)}")
-        else:
-            satisfied.append(f"Excluded {len(avoid_locs)} avoided location(s)")
-
-    # 5. Audit Must-Visit Locations
     raw_must = constraints.get("must_visit_locations") or constraints.get("must_visit") or []
     all_must = list(raw_must)
     if mandatory_visits:
@@ -180,6 +219,35 @@ def evaluate_constraints_satisfaction(
             if v_name and v_name not in all_must:
                 all_must.append(v_name)
 
+    # 4. Audit Locations to Avoid (shared whole-word rule over name, category and kinds)
+    avoid_locs = get_avoid_keywords(constraints)
+    leaked_avoided = []
+    if avoid_locs:
+        leaked_places = []
+        for day, day_places in schedule.items():
+            for p in day_places:
+                kw = avoid_match(p, avoid_locs)
+                if not kw:
+                    continue
+                leaked_places.append((day, p.get("name"), kw))
+                if kw not in leaked_avoided:
+                    leaked_avoided.append(kw)
+                if is_must_visit_name(p.get("name"), all_must):
+                    conflicts.append(
+                        f"Must-visit '{p.get('name')}' (Day {day}) matches avoided '{kw}'; "
+                        f"it was kept because must-visits take priority."
+                    )
+        if leaked_avoided:
+            unsatisfied.append(f"Avoided locations: {', '.join(leaked_avoided)}")
+            explanations.append(
+                "Places matching the avoided list appeared in the schedule: "
+                + ", ".join(f"{name} (Day {day}, '{kw}')" for day, name, kw in leaked_places)
+            )
+        else:
+            satisfied.append(f"Excluded {len(avoid_locs)} avoided location(s)")
+
+    # 5. Audit Must-Visit Locations
+
     missing_must = []
     if all_must:
         scheduled_names = [p["name"].lower() for day_places in schedule.values() for p in day_places]
@@ -187,8 +255,24 @@ def evaluate_constraints_satisfaction(
         if missing_must:
             unsatisfied.append(f"Must-visit locations: {', '.join(missing_must)}")
             explanations.append(f"Could not fit mandatory location(s) into itinerary: {', '.join(missing_must)}")
-        else:
-            satisfied.append(f"Satisfied all {len(all_must)} must-visit location(s)")
+
+    # 5b. Must-visits pinned to a day must be on that day
+    wrong_day = []
+    for v in mandatory_visits or []:
+        v_name = v.get("name") if isinstance(v, dict) else getattr(v, "name", None)
+        v_day = v.get("day") if isinstance(v, dict) else getattr(v, "day", None)
+        if not v_name or not v_day or v_name in missing_must:
+            continue
+        on_days = [str(d) for d, day_places in schedule.items()
+                   if any(is_must_visit_name(p.get("name"), [v_name]) for p in day_places)]
+        if str(v_day) not in on_days:
+            wrong_day.append({"name": v_name, "day": v_day, "scheduled_days": on_days})
+            unsatisfied.append(f"Must-visit day: {v_name}")
+            explanations.append(
+                f"Must-visit '{v_name}' is scheduled on Day {', '.join(on_days)} instead of its fixed Day {v_day}."
+            )
+    if all_must and not missing_must and not wrong_day:
+        satisfied.append(f"Satisfied all {len(all_must)} must-visit location(s)")
 
     all_ok = len(unsatisfied) == 0
 
@@ -200,7 +284,7 @@ def evaluate_constraints_satisfaction(
         "satisfied": {
             "budget": (max_b is None or estimated_cost <= max_b) if max_b is not None else True,
             "distance": (not dist_violated) if max_dist is not None else True,
-            "must_visit": len(missing_must) == 0,
+            "must_visit": len(missing_must) == 0 and len(wrong_day) == 0,
             "avoided_locations": len(leaked_avoided) == 0,
         },
         "details": {
@@ -211,6 +295,7 @@ def evaluate_constraints_satisfaction(
             "must_visit_requested": all_must,
             "must_visit_included": [m for m in all_must if m not in missing_must],
             "must_visit_missing": missing_must,
+            "must_visit_wrong_day": wrong_day,
             "avoided_locations_excluded": [a for a in avoid_locs if a not in leaked_avoided],
             "avoided_locations_violated": leaked_avoided,
         },

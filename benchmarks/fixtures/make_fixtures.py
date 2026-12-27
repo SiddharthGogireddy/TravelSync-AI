@@ -7,8 +7,11 @@ offline and gives the same result every time. Routes are not stored: they are de
 at run time from straight-line distance (see benchmarks/offline.py), also made up.
 
 Run once (output is saved and reused):
-    python -m benchmarks.fixtures.make_fixtures
+    python -m benchmarks.fixtures.make_fixtures                      # cities.json (development set)
+    python -m benchmarks.fixtures.make_fixtures --salt holdout-20270101 --out cities_holdout.json
 """
+
+import argparse
 
 import json
 import math
@@ -73,8 +76,8 @@ def _km(a, b):
     return 6371 * 2 * math.atan2(math.sqrt(h), math.sqrt(1 - h))
 
 
-def make_city(name, lat, lon, coastal):
-    rng = random.Random(zlib.crc32(name.encode()))
+def make_city(name, lat, lon, coastal, salt="", severe=None):
+    rng = random.Random(zlib.crc32((salt + name).encode()))
     kinds = KINDS + ([BEACH_KIND] if coastal else [])
     points = []
 
@@ -123,7 +126,8 @@ def make_city(name, lat, lon, coastal):
 
     # 16 days of weather. Three cities get one severe day so weather rules are exercised.
     codes = [rng.choice([0, 0, 1, 2, 3]) for _ in range(16)]
-    severe = {"Goa": (1, 63), "Mumbai": (2, 95), "Kochi": (0, 63)}
+    if severe is None:
+        severe = {"Goa": (1, 63), "Mumbai": (2, 95), "Kochi": (0, 63)}
     if name in severe:
         idx, code = severe[name]
         codes[idx] = code
@@ -149,6 +153,18 @@ def make_city(name, lat, lon, coastal):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--salt", default="", help="seed salt; empty reproduces the development cities.json")
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args()
+    out = Path(args.out)
+    if not out.is_absolute():
+        out = OUT.parent / out
+    severe = None
+    if args.salt:
+        pick = random.Random(zlib.crc32(args.salt.encode()))
+        chosen = pick.sample(sorted(CITIES), 3)
+        severe = {c: (pick.randint(0, 2), pick.choice([63, 95])) for c in chosen}
     data = {
         "_notice": (
             "MADE-UP DATA for the constraint repair benchmark. Only city centre coordinates are real "
@@ -156,10 +172,13 @@ def main():
             "benchmarks/fixtures/make_fixtures.py. Do not treat these as real locations."
         ),
         "_synthetic": True,
-        "cities": {name: make_city(name, *vals) for name, vals in CITIES.items()},
+        "seed_salt": args.salt,
+        "cities": {name: make_city(name, *vals, salt=args.salt, severe=severe) for name, vals in CITIES.items()},
     }
-    OUT.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    print(f"Wrote {OUT}")
+    if not args.salt:
+        data.pop("seed_salt")
+    out.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    print(f"Wrote {out}")
 
 
 if __name__ == "__main__":

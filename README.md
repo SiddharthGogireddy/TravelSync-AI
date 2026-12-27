@@ -128,7 +128,7 @@ Access the application at: `http://localhost:8000`
 
 ## Automated Test Suite
 
-TravelSync AI includes a rigorous test suite of 402 unit and integration tests covering security, rate-limiting, external service resilience, and travel algorithms:
+TravelSync AI includes a rigorous test suite of 443 unit and integration tests covering security, rate-limiting, external service resilience, and travel algorithms:
 
 ```bash
 # Run all backend tests
@@ -142,6 +142,19 @@ cd frontend
 npm run build
 npm run lint
 ```
+
+## Constraint Repair Benchmark
+
+The real planner (`build_trip`) was run offline on simulated trips. The places, hotels, routes and weather are **made up**; only the city centre coordinates are real. Each trip was labelled possible or impossible, with a reason, before any run, and checked by an independent checker. Full results, every failure and the first (before-fixes) results are in [benchmarks/results.md](benchmarks/results.md).
+
+| Trips passed | Original planner (43e881d) | Fixed planner, repair off | Fixed planner, repair on |
+|---|---|---|---|
+| **50 new simulated trips** (main result) | 40% (20/50) | 52% (26/50) | **80% (40/50)** |
+| ...possible only | 50% (20/40) | 65% (26/40) | **100% (40/40)** |
+| 50 simulated trips (used to find the bugs) | 36% (18/50) | 48% (24/50) | 80% (40/50) |
+| ...possible only | 45% (18/40) | 60% (24/40) | 100% (40/40) |
+
+The 10 impossible trips in each set fail or stay unverified, as labelled. With repair on, 8 of the 40 new trips passed only after a hotel, food or activity tier was lowered. Rerun with `python -m benchmarks.run_benchmark`.
 
 ---
 

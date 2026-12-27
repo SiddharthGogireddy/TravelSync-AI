@@ -1,3 +1,4 @@
+import copy
 import math
 from typing import Dict, List, Optional, Any, Tuple
 
@@ -195,10 +196,12 @@ def schedule_day_opening_hours(
 
             # 2. Try replacing with an unused alternative that is open
             replacement_found = False
-            for alt_idx, alt_place in enumerate(unused_alternatives):
-                alt_oh = resolve_place_opening_hours(alt_place)
+            for alt_idx, pool_place in enumerate(unused_alternatives):
+                alt_oh = resolve_place_opening_hours(pool_place)
                 alt_dur = int(alt_oh.get("visit_duration_minutes", 75))
                 if (estimated_arrival + alt_dur) <= alt_oh["closes_minute"]:
+                    # Insert a copy: the pool entry may be shared with other days and with the caller.
+                    alt_place = copy.deepcopy(pool_place)
                     alt_place["opening_hours"] = alt_oh
                     alt_place["travel_from_previous_km"] = dist
                     alt_place["travel_time_minutes"] = travel_mins
@@ -217,18 +220,33 @@ def schedule_day_opening_hours(
                     break
 
             if not replacement_found:
-                # If cannot swap or replace, schedule with adjusted window & note
-                adjusted_end = min(visit_end, oh["closes_minute"])
-                place["arrival_time"] = minutes_to_time_str(visit_start)
-                place["departure_time"] = minutes_to_time_str(adjusted_end)
-                place["time_window"] = f"{minutes_to_time_str(visit_start)} - {minutes_to_time_str(adjusted_end)}"
-                place["is_open_on_arrival"] = False
-                place["timing_status"] = "Limited Hours / Adjusted"
-                scheduled_results.append(place)
-                current_minute = adjusted_end
-                replan_notes.append(
-                    f"Adjusted visit window for '{place.get('name')}' to end at closing time ({minutes_to_time_str(oh['closes_minute'])})."
-                )
+                if visit_start >= oh["closes_minute"]:
+                    # Already closed when we get there: no visit is possible. Keep the clock where
+                    # it is (never move it back to closing time), so later stops stay in order.
+                    place["arrival_time"] = minutes_to_time_str(visit_start)
+                    place["departure_time"] = minutes_to_time_str(visit_start)
+                    place["time_window"] = f"{minutes_to_time_str(visit_start)} (closed)"
+                    place["is_open_on_arrival"] = False
+                    place["timing_status"] = "Closed on Arrival / Cannot Visit"
+                    scheduled_results.append(place)
+                    current_minute = visit_start
+                    replan_notes.append(
+                        f"'{place.get('name')}' closes at {minutes_to_time_str(oh['closes_minute'])}, before the "
+                        f"earliest arrival ({minutes_to_time_str(visit_start)}); it can't be visited on this day."
+                    )
+                else:
+                    # Open on arrival but closes before the visit ends: shorten the visit.
+                    adjusted_end = oh["closes_minute"]
+                    place["arrival_time"] = minutes_to_time_str(visit_start)
+                    place["departure_time"] = minutes_to_time_str(adjusted_end)
+                    place["time_window"] = f"{minutes_to_time_str(visit_start)} - {minutes_to_time_str(adjusted_end)}"
+                    place["is_open_on_arrival"] = False
+                    place["timing_status"] = "Limited Hours / Adjusted"
+                    scheduled_results.append(place)
+                    current_minute = adjusted_end
+                    replan_notes.append(
+                        f"Adjusted visit window for '{place.get('name')}' to end at closing time ({minutes_to_time_str(oh['closes_minute'])})."
+                    )
 
     from backend.services.planner.distance import haversine
 
@@ -282,6 +300,8 @@ def apply_opening_hours_to_schedule(
     ]
 
     for day_key, places in day_schedule.items():
+        # A replacement used on an earlier day is never offered again.
+        unused_pool = [p for p in unused_pool if p.get("name", "").lower() not in used_names]
         # Religious / beach mornings might start earlier, but default is 09:00 AM
         first_cat = (places[0].get("category") or "").lower() if places else ""
         day_start = "08:00" if any(k in first_cat for k in ["temple", "religion", "beach"]) else "09:00"
@@ -293,6 +313,7 @@ def apply_opening_hours_to_schedule(
             available_alternatives=unused_pool,
         )
         updated_schedule[day_key] = scheduled_day_places
+        used_names.update(p.get("name", "").lower() for p in scheduled_day_places)
         if day_notes:
             all_notes.extend([f"Day {day_key}: {n}" for n in day_notes])
 

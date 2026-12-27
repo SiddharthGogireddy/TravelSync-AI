@@ -25,8 +25,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.services.planner.budget_engine import get_budget_rules
 from backend.services.planner.constraint_engine import (
+    avoid_match,
     evaluate_constraints_satisfaction,
     filter_avoided_locations,
+    get_avoid_keywords,
+    is_must_visit_name,
 )
 from backend.services.planner.distance import haversine
 from backend.services.planner.opening_hours_scheduler import apply_opening_hours_to_schedule
@@ -161,11 +164,7 @@ class _Context:
         self.rejected = 0  # trial changes refused by the hard rules (opening hours, must-visits)
         self.mandatory_for_eval = list(mandatory_visits or [])
 
-        self.avoid = [
-            str(a).strip()
-            for a in (self.constraints.get("locations_to_avoid") or self.constraints.get("avoided_locations") or [])
-            if str(a).strip()
-        ]
+        self.avoid = get_avoid_keywords(self.constraints)
 
         # Must-visit names and their fixed day (if any), matching evaluate_constraints_satisfaction.
         self.must_names: List[str] = []
@@ -179,8 +178,10 @@ class _Context:
             self._add_must(name, day)
 
         named = [c for c in (candidates or []) if c.get("name")]
+        # Every real place, avoided or not: a must-visit is looked up here (must-visits win).
+        self.all_places = [c for c in named if _has_coords(c)]
         allowed, _ = filter_avoided_locations(named, self.avoid)
-        self.pool = [c for c in allowed if _has_coords(c) and not self.is_avoided(c)]
+        self.pool = [c for c in allowed if _has_coords(c)]
         self.pool_names = {_norm(c.get("name")) for c in (candidates or [])}
 
         self.severe_days = set()
@@ -206,14 +207,16 @@ class _Context:
     def active(self) -> bool:
         return bool(self.max_km or self.max_budget or self.min_attr or self.avoid or self.must_names)
 
-    def is_must(self, place: Dict[str, Any]) -> bool:
+    def fixed_day_for(self, place: Dict[str, Any]) -> Optional[str]:
         name = _norm(place.get("name"))
-        return any(_norm(m) in name for m in self.must_names)
+        return next((day for key, day in self.must_days.items() if day and key in name), None)
+
+    def is_must(self, place: Dict[str, Any]) -> bool:
+        return is_must_visit_name(place.get("name"), self.must_names)
 
     def is_avoided(self, place: Dict[str, Any]) -> bool:
-        # Same rule evaluate_constraints_satisfaction uses to detect leaks.
-        name = _norm(place.get("name"))
-        return any(_norm(kw) in name for kw in self.avoid)
+        # The shared rule also used by the place filter and evaluate_constraints_satisfaction.
+        return avoid_match(place, self.avoid) is not None
 
     def suitable_for_day(self, cand: Dict[str, Any], day: str, used: set) -> bool:
         if _norm(cand.get("name")) in used:
@@ -253,8 +256,16 @@ def _assess(ctx: _Context, state: Dict[str, Any]) -> Dict[str, Any]:
     )
     details = analysis.get("details", {})
 
-    avoided_stops = sum(1 for places in schedule.values() for p in places if ctx.is_avoided(p))
+    # A must-visit that matches an avoided word is a conflict, not a fixable avoided place: must-visits win.
+    avoided_stops = sum(1 for places in schedule.values() for p in places if ctx.is_avoided(p) and not ctx.is_must(p))
+    conflicts = [
+        (day, p.get("name"), avoid_match(p, ctx.avoid))
+        for day, places in schedule.items()
+        for p in places
+        if ctx.is_avoided(p) and ctx.is_must(p)
+    ]
     missing = list(details.get("must_visit_missing", []) or [])
+    wrong_day = list(details.get("must_visit_wrong_day", []) or [])
     unverified = [
         (day, p.get("name"))
         for day, places in schedule.items()
@@ -273,7 +284,7 @@ def _assess(ctx: _Context, state: Dict[str, Any]) -> Dict[str, Any]:
 
     penalty = {
         "avoided": float(avoided_stops),
-        "must_visit": len(missing) + UNVERIFIED_PENALTY * len(unverified),
+        "must_visit": len(missing) + len(wrong_day) + UNVERIFIED_PENALTY * len(unverified),
         "min_attractions": float(shortfall),
         "distance": dist_excess,
         "budget": budget_excess,
@@ -284,6 +295,8 @@ def _assess(ctx: _Context, state: Dict[str, Any]) -> Dict[str, Any]:
     ]
     problems = list(analysis.get("explanations", []) or [])
     problems += [f"Must-visit '{name}' on Day {day}: added, location not verified" for day, name in unverified]
+    problems += [f"Must-visit '{name}' on Day {day} matches avoided '{kw}' (kept: must-visits win)"
+                 for day, name, kw in conflicts]
 
     return {
         "budget": budget,
@@ -291,7 +304,9 @@ def _assess(ctx: _Context, state: Dict[str, Any]) -> Dict[str, Any]:
         "penalty": penalty,
         "open_kinds": open_kinds,
         "missing": missing,
+        "wrong_day": wrong_day,
         "unverified": unverified,
+        "conflicts": conflicts,
         "problems": problems,
     }
 
@@ -319,16 +334,21 @@ def _finalize_trial(ctx: _Context, before: Dict[str, Any], after: Dict[str, Any]
         if _closed_count(places) > _closed_count(before["schedule"].get(day, [])):
             return None  # would break opening hours
 
-    def must_locations(schedule):
-        return {
-            (_norm(p.get("name")), day if ctx.must_days.get(_norm(p.get("name"))) else None)
-            for day, places in schedule.items()
-            for p in places
-            if ctx.is_must(p)
-        }
+    def must_state(schedule):
+        present, on_fixed_day = set(), set()
+        for day, places in schedule.items():
+            for p in places:
+                if ctx.is_must(p):
+                    key = _norm(p.get("name"))
+                    present.add(key)
+                    if ctx.fixed_day_for(p) == day:
+                        on_fixed_day.add(key)
+        return present, on_fixed_day
 
-    # Never remove a must-visit, and never move a fixed-day must-visit off its day.
-    if not must_locations(before["schedule"]).issubset(must_locations(after["schedule"])):
+    # Never remove a must-visit, and never take a fixed-day must-visit off its correct day.
+    before_present, before_fixed = must_state(before["schedule"])
+    after_present, after_fixed = must_state(after["schedule"])
+    if not before_present <= after_present or not before_fixed <= after_fixed:
         return None
     return after
 
@@ -403,17 +423,60 @@ def _placeholder(name: str, anchor: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+def _fix_must_day(ctx, state, wrong):
+    """Moves a fixed-day must-visit back to its day (swap with an optional stop, or move if there is room)."""
+    schedule = state["schedule"]
+    name, target = wrong["name"], str(wrong["day"])
+    if target not in schedule:
+        return [], f"'{name}' is fixed to Day {target}, which is not part of this trip."
+    source, idx = next(
+        ((d, i) for d, places in schedule.items() for i, p in enumerate(places)
+         if d != target and is_must_visit_name(p.get("name"), [name])),
+        (None, None),
+    )
+    if source is None:
+        return [], f"'{name}' could not be found in the plan."
+    options = []
+    for j, other in enumerate(schedule[target]):
+        if ctx.is_must(other):
+            continue
+
+        def swap(t, s=source, i=idx, tgt=target, k=j):
+            mv = t["schedule"][s].pop(i)
+            out = t["schedule"][tgt].pop(k)
+            t["schedule"][tgt] = _best_insert(t["schedule"][tgt], mv)
+            t["schedule"][s] = _best_insert(t["schedule"][s], out)
+
+        opt = _option(ctx, state, [{"type": "move", "day": target,
+                                    "description": f"Moved must-visit '{name}' back to its fixed Day {target} "
+                                                   f"(swapped with '{other.get('name')}' from Day {source})"}],
+                      swap, [source, target])
+        if opt:
+            options.append(opt)
+    if len(schedule[target]) < ctx.day_cap:
+        def move(t, s=source, i=idx, tgt=target):
+            mv = t["schedule"][s].pop(i)
+            t["schedule"][tgt] = _best_insert(t["schedule"][tgt], mv)
+
+        opt = _option(ctx, state, [{"type": "move", "day": target,
+                                    "description": f"Moved must-visit '{name}' from Day {source} back to its fixed Day {target}"}],
+                      move, [source, target])
+        if opt:
+            options.append(opt)
+    return options, f"'{name}' could not be moved back to Day {target} without breaking opening hours or another must-visit."
+
+
 def _fix_must(ctx, state, assessment):
     schedule = state["schedule"]
     missing = assessment["missing"]
     if not missing:
+        if assessment.get("wrong_day"):
+            return _fix_must_day(ctx, state, assessment["wrong_day"][0])
         return [], "All must-visit places are already in the plan."
     target = missing[0]
     key = _norm(target)
 
-    found = next((c for c in ctx.pool if key in _norm(c.get("name"))), None)
-    if found is None and any(_norm(kw) in key for kw in ctx.avoid):
-        return [], f"'{target}' matches an avoided keyword, so it can't be added."
+    found = next((c for c in ctx.all_places if key in _norm(c.get("name"))), None)
 
     fixed_day = ctx.must_days.get(key)
     days = [fixed_day] if fixed_day in schedule else list(schedule.keys())
@@ -555,10 +618,21 @@ def _fix_distance(ctx, state, assessment):
                           swap, [day])
             if opt:
                 options.append(opt)
-    return options, (
-        f"Day {day} stays above {ctx.max_km:g} km: no reorder, move or closer swap keeps opening hours, "
-        f"must-visits and higher-priority limits."
-    )
+
+    # 4. Last resort: remove the lowest-scored optional stop that helps (never below the minimum).
+    fallbacks = []
+    if len(places) > ctx.min_per_day:
+        for idx, place in sorted(optional, key=lambda t: _importance(t[1])):
+            def remove(t, d=day, i=idx):
+                t["schedule"][d].pop(i)
+
+            opt = _option(ctx, state, [{"type": "remove", "day": day,
+                                        "description": f"Removed lower-priority stop '{place.get('name')}' from Day {day} "
+                                                       f"to stay within {ctx.max_km:g} km"}],
+                          remove, [day])
+            if opt:
+                fallbacks.append(opt)
+    return options, f"Day {day} stays above {ctx.max_km:g} km and no change is possible.", fallbacks
 
 
 def _fix_budget(ctx, state, assessment):
@@ -629,19 +703,33 @@ def _fix_budget(ctx, state, assessment):
         if not removed:
             break
 
-    if not changes:
-        return [], (
-            f"Estimated cost INR {cost:,.0f} is above the INR {ctx.max_budget:,.0f} limit even with every tier at "
-            f"Budget and only the minimum number of stops per day."
-        )
     if cost > ctx.max_budget + EPS:
-        reason = (
-            f"Estimated cost INR {cost:,.0f} is still above the INR {ctx.max_budget:,.0f} limit with every tier at "
-            f"Budget and only the minimum number of stops per day ({ctx.min_per_day})."
+        # The limit can't be met: undo this step entirely (no tier lowered, no stop removed).
+        lowest = _lowest_possible_cost(ctx, state)
+        if lowest <= ctx.max_budget + EPS:
+            return [], (
+                f"Getting under INR {ctx.max_budget:,.0f} needs more stops removed than opening hours allow "
+                f"(reached INR {cost:,.0f}; lowest possible INR {lowest:,.0f}). No tier was lowered and no stop was removed."
+            )
+        return [], (
+            f"The limit can't be met: the lowest possible cost is INR {lowest:,.0f} (every tier at Budget and "
+            f"{ctx.min_per_day} stop(s) per day, keeping must-visits), above the INR {ctx.max_budget:,.0f} limit. "
+            f"No tier was lowered and no stop was removed."
         )
-    else:
-        reason = ""
-    return [(changes, trial)], reason
+    return [(changes, trial)], ""
+
+
+def _lowest_possible_cost(ctx, state) -> float:
+    """Cost with every tier at Budget and the fewest stops the repair may keep on each day."""
+    travelers = copy.deepcopy(state["travelers"])
+    for t in travelers:
+        for _, field, _ in TIER_CATEGORIES:
+            t[field] = "Budget"
+    minimal = {
+        day: [{}] * max(ctx.min_per_day, sum(1 for p in places if ctx.is_must(p)))
+        for day, places in state["schedule"].items()
+    }
+    return float(ctx.budget_fn(minimal, travelers).get("estimated_cost", 0) or 0)
 
 
 FIXERS: Dict[str, Callable] = {
@@ -717,10 +805,12 @@ def repair_plan(
     rounds = 0
     while True:
         if not current["open_kinds"]:
-            log["stopped_because"] = (
-                "All constraints are met, but some must-visit locations are not verified."
-                if current["unverified"] else "All constraints are met."
-            )
+            if current["conflicts"]:
+                log["stopped_because"] = "Everything fixable is fixed; a must-visit conflicts with an avoided place."
+            elif current["unverified"]:
+                log["stopped_because"] = "All constraints are met, but some must-visit locations are not verified."
+            else:
+                log["stopped_because"] = "All constraints are met."
             break
         if rounds >= max_rounds:
             log["stopped_because"] = f"Reached the limit of {max_rounds} repair rounds."
@@ -729,22 +819,38 @@ def repair_plan(
         accepted = False
         for kind in current["open_kinds"]:
             ctx.rejected = 0
-            options, reason = FIXERS[kind](ctx, state, current)
+            result = FIXERS[kind](ctx, state, current)
+            options, reason = result[0], result[1]
+            fallbacks = result[2] if len(result) > 2 else []
             best = None
+            reduced_this = False
             for changes, new_state in options:
                 assessed = _assess(ctx, new_state)
+                if assessed["penalty"][kind] < current["penalty"][kind] - EPS:
+                    reduced_this = True
                 if _is_better(assessed["penalty"], current["penalty"]) and (
                     best is None or _is_better(assessed["penalty"], best[2]["penalty"])
                 ):
                     best = (changes, new_state, assessed)
             if best is None:
-                if options:
-                    reasons[kind] = (
-                        "Every possible change for this made a higher-priority problem worse."
-                    )
+                # Last resort options, in order: the first one that improves the plan is used.
+                for changes, new_state in fallbacks:
+                    assessed = _assess(ctx, new_state)
+                    if assessed["penalty"][kind] < current["penalty"][kind] - EPS:
+                        reduced_this = True
+                    if _is_better(assessed["penalty"], current["penalty"]):
+                        best = (changes, new_state, assessed)
+                        break
+            if best is None:
+                tried = len(options) + len(fallbacks)
+                # The fixer's own reason describes the case where nothing could be tried.
+                if tried and reduced_this:
+                    reasons[kind] = "Changes that reduced it made a higher-priority problem worse."
+                elif tried:
+                    reasons[kind] = f"None of the {tried} possible change(s) reduced it."
                 elif ctx.rejected:
                     reasons[kind] = (
-                        f"Tried {ctx.rejected} change(s) for this, but each would have put a stop outside "
+                        f"Tried {ctx.rejected} change(s), but each would have put a stop outside "
                         f"its opening hours or removed or moved a must-visit."
                     )
                 else:
@@ -771,6 +877,11 @@ def repair_plan(
         log["unresolved"].append({
             "problem": PROBLEM_LABELS[kind],
             "reason": reasons.get(kind, "The round limit was reached before this could be fixed."),
+        })
+    for day, name, kw in current["conflicts"]:
+        log["unresolved"].append({
+            "problem": PROBLEM_LABELS["avoided"],
+            "reason": f"Kept must-visit '{name}' on Day {day}: it matches avoided '{kw}', and must-visits take priority.",
         })
     for day, name in current["unverified"]:
         entry = {"name": name, "day": day, "note": "added, location not verified"}

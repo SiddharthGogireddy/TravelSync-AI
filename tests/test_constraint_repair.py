@@ -329,7 +329,8 @@ def test_unverified_must_visit_placeholder_is_flagged_and_not_counted_as_fixed()
 # ---------------------------------------------------------------------------
 
 def test_impossible_plan_keeps_best_version_and_explains_why():
-    # Budget tier hotel alone costs more than the cap; the only must-visit matches an avoided keyword.
+    # Budget tier hotel alone costs more than the cap; the only must-visit matches an avoided keyword
+    # and isn't in the place data. Must-visits win, so it is added (unverified) and the conflict reported.
     schedule = {"1": [place("Alpha Temple"), place("Bravo Temple", 1)]}
     constraints = {
         "max_budget": 1000,
@@ -342,13 +343,14 @@ def test_impossible_plan_keeps_best_version_and_explains_why():
     log = result["repair_log"]
     reasons = {u["problem"]: u["reason"] for u in log["unresolved"]}
 
-    assert log["status"] == "unrepairable"
-    assert log["changes"] == []
+    assert log["status"] == "partially_repaired"
+    assert [c["type"] for c in log["changes"]] == ["add_unverified"]
     assert log["stopped_because"] == "No further change improved the plan."
-    assert names(result["day_schedule"]) == names(before)
-    assert "avoided keyword" in reasons["Must-visit places"]
+    assert "Royal Casino Palace" in names(result["day_schedule"])
+    assert "must-visits take priority" in reasons["Avoided places"]
+    assert "not verified" in reasons["Must-visit places"]
     assert "INR" in reasons["Budget"] and "1,000" in reasons["Budget"]
-    assert len(log["problems_after"]) == 2
+    assert any("Royal Casino Palace" in c for c in result["constraint_analysis"]["conflicts_detected"])
     assert result["budget"] == budget_fn(result["day_schedule"], result["travelers"])
 
 
@@ -465,3 +467,107 @@ def test_every_fixer_leaves_consistent_distances_and_times():
     result, _ = run(schedule, constraints, candidates=pool)
     assert result["constraint_analysis"]["all_satisfied"] is True
     assert_plan_consistent(result["day_schedule"])
+
+
+# ---------------------------------------------------------------------------
+# Fix 1: repair uses the shared whole-word avoid rule (name, category, kinds)
+# ---------------------------------------------------------------------------
+
+def test_repair_removes_place_whose_category_matches_avoided_word():
+    schedule = {"1": [place("Alpha Temple"), place("Copper Collection Hall", 1, category="Museums",
+                                                  kinds="museums,cultural"), place("Beta Temple", 2)]}
+    pool = [place("Nearby Shrine", 1.5), place("Old Archive", 1.2, category="Museums", kinds="museums")]
+    result, _ = run(schedule, {"locations_to_avoid": ["museum"], "min_attractions_per_day": 3}, candidates=pool)
+    day = names(result["day_schedule"], "1")
+    assert "Copper Collection Hall" not in day
+    assert "Old Archive" not in day
+    assert "Nearby Shrine" in day
+    assert result["constraint_analysis"]["satisfied"]["avoided_locations"] is True
+
+
+def test_repair_adds_real_must_visit_even_if_it_matches_avoided_word_and_reports_conflict():
+    schedule = {"1": [place("Alpha Temple", score=9), place("Weak Temple", 1, score=1)]}
+    pool = [place("Garnet Beach", 1.2, category="Beaches", kinds="beaches,natural")]
+    result, _ = run(schedule, {"must_visit_locations": ["Garnet Beach"], "locations_to_avoid": ["beach"]}, candidates=pool)
+    added = [p for p in result["day_schedule"]["1"] if p["name"] == "Garnet Beach"]
+    log = result["repair_log"]
+    assert added and added[0].get("location_verified") is not False  # the real place, not a placeholder
+    assert any("must-visit" in u["reason"] for u in log["unresolved"])
+    assert any("Garnet Beach" in c for c in result["constraint_analysis"]["conflicts_detected"])
+
+
+# ---------------------------------------------------------------------------
+# Fix 2: repair moves a fixed-day must-visit back to its day
+# ---------------------------------------------------------------------------
+
+def test_repair_moves_fixed_day_must_visit_back_to_its_day():
+    schedule = {
+        "1": [place("Golden Shrine", 1), place("Alpha Temple", 0, score=9)],
+        "2": [place("Beta Temple", 2, score=8), place("Weak Temple", 2.5, score=1)],
+    }
+    mandatory = [{"name": "Golden Shrine", "day": 2}]
+    result, _ = run(schedule, {"must_visit_locations": ["Golden Shrine"]}, mandatory=mandatory,
+                    candidates=[place("Golden Shrine", 1)])
+    assert "Golden Shrine" in names(result["day_schedule"], "2")
+    assert "Golden Shrine" not in names(result["day_schedule"], "1")
+    assert result["constraint_analysis"]["satisfied"]["must_visit"] is True
+    assert result["repair_log"]["status"] == "repaired"
+    assert sum(len(p) for p in result["day_schedule"].values()) == 4
+
+
+# ---------------------------------------------------------------------------
+# Fix 3: distance last resort (remove lowest-scored optional stop) + honest reason
+# ---------------------------------------------------------------------------
+
+def test_distance_last_resort_removes_lowest_scored_optional_stop_that_helps():
+    # One day, nothing to swap in, no other day: only a removal can fix it.
+    schedule = {"1": [place("Alpha Temple", score=9), place("Near Temple", 0.5, score=1), place("Far Temple", 12, score=3)]}
+    result, _ = run(schedule, {"max_daily_distance_km": 5})
+    day = names(result["day_schedule"], "1")
+    assert "Far Temple" not in day
+    assert day.count("Alpha Temple") == 1 and "Near Temple" in day
+    assert result["constraint_analysis"]["satisfied"]["distance"] is True
+    removes = [c for c in result["repair_log"]["changes"] if c["type"] == "remove"]
+    assert len(removes) == 1 and "Far Temple" in removes[0]["description"]
+
+
+def test_distance_removal_never_goes_below_minimum_and_reason_is_accurate():
+    schedule = {"1": [place("Alpha Temple", score=9), place("Near Temple", 0.5, score=1), place("Far Temple", 12, score=3)]}
+    result, _ = run(schedule, {"max_daily_distance_km": 5, "min_attractions_per_day": 3})
+    assert len(result["day_schedule"]["1"]) == 3
+    reason = next(u["reason"] for u in result["repair_log"]["unresolved"] if u["problem"] == "Daily travel distance")
+    assert "higher-priority" not in reason
+    assert "reduced" in reason
+
+
+def test_distance_removal_keeps_one_stop_per_day_without_minimum():
+    schedule = {"1": [place("Alpha Temple", score=9), place("Far Temple", 12, score=3)]}
+    result, _ = run(schedule, {"max_daily_distance_km": 5})
+    assert names(result["day_schedule"], "1") == ["Alpha Temple"]
+    schedule = {"1": [place("Solo Temple")]}
+    result, _ = run(schedule, {"max_daily_distance_km": 5})
+    assert names(result["day_schedule"], "1") == ["Solo Temple"]
+
+
+# ---------------------------------------------------------------------------
+# Fix 6: an unreachable budget changes nothing and states the lowest possible cost
+# ---------------------------------------------------------------------------
+
+def test_unreachable_budget_undoes_tier_changes_and_removals_and_states_lowest_cost():
+    schedule = {"1": [place("Alpha Temple", score=9), place("Bravo Temple", 1, score=2)],
+                "2": [place("Charlie Temple", 2), place("Delta Temple", 3, score=1)]}
+    travelers = [traveler("Asha", "Medium"), traveler("Ravi", "Luxury")]
+    before = timed(schedule)
+    result, budget_fn = run(schedule, {"max_budget": 5000}, travelers=copy.deepcopy(travelers))
+    log = result["repair_log"]
+
+    assert log["changes"] == []
+    assert log["status"] == "unrepairable"
+    assert result["travelers"] == travelers
+    assert names(result["day_schedule"]) == names(before)
+    # Lowest possible: every tier Budget and 1 stop per day.
+    cheapest = budget_fn({"1": [{}], "2": [{}]},
+                         [dict(t, hotel_tier="Budget", food_tier="Budget", activity_tier="Budget") for t in travelers])
+    reason = next(u["reason"] for u in log["unresolved"] if u["problem"] == "Budget")
+    assert f"INR {cheapest['estimated_cost']:,}" in reason
+    assert "5,000" in reason

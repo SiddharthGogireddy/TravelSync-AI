@@ -1,0 +1,2209 @@
+{
+ "_notice": "50 NEW simulated trips (holdout, seed 20270101) on made-up data benchmarks/fixtures/cities_holdout.json. Labels and reasons were derived from facts before any run.",
+ "seed": 20270101,
+ "fixtures": "fixtures/cities_holdout.json",
+ "trips": [
+  {
+   "id": "HE01",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 155,100 is about twice the expected cost (INR 77,550); minimum 1/day is below the pace limit of 3.",
+   "limit_types": [
+    "budget",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Mysuru, Karnataka, India",
+    "days": 6,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "min_attractions_per_day": 1,
+     "max_budget": 155100.0
+    }
+   }
+  },
+  {
+   "id": "HE02",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 33,700 is about twice the expected cost (INR 16,830); must-visit place exists in the data; 'Corner' is a name-only word, which the planner already filters.",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "must_visit_locations": [
+      "Peacock Shrine"
+     ],
+     "locations_to_avoid": [
+      "Corner"
+     ],
+     "max_budget": 33700.0
+    }
+   }
+  },
+  {
+   "id": "HE03",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 182,500 is about twice the expected cost (INR 91,226); 120 km/day exceeds 4 legs across the whole 20.6 km city area; must-visit place exists in the data.",
+   "limit_types": [
+    "budget",
+    "distance",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Jaipur, Rajasthan, India",
+    "days": 4,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_daily_distance_km": 120.0,
+     "must_visit_locations": [
+      "Coral City Mall"
+     ],
+     "max_budget": 182500.0
+    }
+   }
+  },
+  {
+   "id": "HE04",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 134,800 is about twice the expected cost (INR 67,394); minimum 2/day is below the pace limit of 4.",
+   "limit_types": [
+    "budget",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Mysuru, Karnataka, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "min_attractions_per_day": 2,
+     "max_budget": 134800.0
+    }
+   }
+  },
+  {
+   "id": "HE05",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 204,600 is about twice the expected cost (INR 102,300); 120 km/day exceeds 4 legs across the whole 22.1 km city area.",
+   "limit_types": [
+    "budget",
+    "distance"
+   ],
+   "request": {
+    "source": "Chennai, Tamil Nadu, India",
+    "destination": "Kochi, Kerala, India",
+    "days": 4,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_daily_distance_km": 120.0,
+     "max_budget": 204600.0
+    }
+   }
+  },
+  {
+   "id": "HE06",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 33,700 is about twice the expected cost (INR 16,830); must-visit place exists in the data.",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Kochi, Kerala, India",
+    "destination": "Mysuru, Karnataka, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "must_visit_locations": [
+      "Granite Collection Hall"
+     ],
+     "max_budget": 33700.0
+    }
+   }
+  },
+  {
+   "id": "HE07",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 180,500 is about twice the expected cost (INR 90,255); must-visit place exists in the data.",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Pune, Maharashtra, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "must_visit_locations": [
+      "Teak Shrine"
+     ],
+     "max_budget": 180500.0
+    }
+   }
+  },
+  {
+   "id": "HE08",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 71,300 is about twice the expected cost (INR 35,640); 120 km/day exceeds 4 legs across the whole 13.8 km city area.",
+   "limit_types": [
+    "budget",
+    "distance"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_daily_distance_km": 120.0,
+     "max_budget": 71300.0
+    }
+   }
+  },
+  {
+   "id": "HE09",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 175,600 is about twice the expected cost (INR 87,780); minimum 2/day is below the pace limit of 4; must-visit place exists in the data.",
+   "limit_types": [
+    "budget",
+    "min_attractions",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "min_attractions_per_day": 2,
+     "must_visit_locations": [
+      "Orchid Hill Fort"
+     ],
+     "max_budget": 175600.0
+    }
+   }
+  },
+  {
+   "id": "HE10",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 88,300 is about twice the expected cost (INR 44,146); 'Gate' is a name-only word, which the planner already filters; minimum 4/day is below the pace limit of 5.",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Mysuru, Karnataka, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "locations_to_avoid": [
+      "Gate"
+     ],
+     "min_attractions_per_day": 4,
+     "max_budget": 88300.0
+    }
+   }
+  },
+  {
+   "id": "HE11",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 79,900 is about twice the expected cost (INR 39,930); 'Bazaar' is a name-only word, which the planner already filters.",
+   "limit_types": [
+    "avoid_name",
+    "budget"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 1,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "locations_to_avoid": [
+      "Bazaar"
+     ],
+     "max_budget": 79900.0
+    }
+   }
+  },
+  {
+   "id": "HE12",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 127,200 is about twice the expected cost (INR 63,580); 'Kitchen' is a name-only word, which the planner already filters; 120 km/day exceeds 4 legs across the whole 23.8 km city area.",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "distance"
+   ],
+   "request": {
+    "source": "Jaipur, Rajasthan, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "locations_to_avoid": [
+      "Kitchen"
+     ],
+     "max_daily_distance_km": 120.0,
+     "max_budget": 127200.0
+    }
+   }
+  },
+  {
+   "id": "HE13",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 23,300 is about twice the expected cost (INR 11,660); 'Tower' is a name-only word, which the planner already filters.",
+   "limit_types": [
+    "avoid_name",
+    "budget"
+   ],
+   "request": {
+    "source": "Chennai, Tamil Nadu, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "locations_to_avoid": [
+      "Tower"
+     ],
+     "max_budget": 23300.0
+    }
+   }
+  },
+  {
+   "id": "HE14",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 114,400 is about twice the expected cost (INR 57,200); minimum 1/day is below the pace limit of 4; 'Kitchen' is a name-only word, which the planner already filters.",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Chennai, Tamil Nadu, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "min_attractions_per_day": 1,
+     "locations_to_avoid": [
+      "Kitchen"
+     ],
+     "max_budget": 114400.0
+    }
+   }
+  },
+  {
+   "id": "HE15",
+   "difficulty": "easy",
+   "expected": "possible",
+   "reason": "budget cap INR 137,600 is about twice the expected cost (INR 68,805); minimum 4/day is below the pace limit of 5; must-visit place exists in the data.",
+   "limit_types": [
+    "budget",
+    "min_attractions",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Bengaluru, Karnataka, India",
+    "destination": "Kochi, Kerala, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "min_attractions_per_day": 4,
+     "must_visit_locations": [
+      "Pearl City Mall"
+     ],
+     "max_budget": 137600.0
+    }
+   }
+  },
+  {
+   "id": "HH01",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 39,400 is below the expected cost (INR 63,360) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 12,870).",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Mysuru, Karnataka, India",
+    "days": 1,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_budget": 39400.0
+    }
+   }
+  },
+  {
+   "id": "HH02",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 109,400 is below the expected cost (INR 175,450) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 36,850).",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Hyderabad, Telangana, India",
+    "days": 5,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "max_budget": 109400.0
+    }
+   }
+  },
+  {
+   "id": "HH03",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 53,200 is below the expected cost (INR 83,380) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 16,940).",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Kochi, Kerala, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_budget": 53200.0
+    }
+   }
+  },
+  {
+   "id": "HH04",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 38,300 is below the expected cost (INR 51,259) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 19,579).",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Hyderabad, Telangana, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_budget": 38300.0
+    }
+   }
+  },
+  {
+   "id": "HH05",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 25,000 is below the expected cost (INR 34,320) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 11,880).",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Jaipur, Rajasthan, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "max_budget": 25000.0
+    }
+   }
+  },
+  {
+   "id": "HH06",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "one stop per day always meets a distance limit; also the data has at least 4 separate groups of 5 places within 5 km each (need 3).",
+   "limit_types": [
+    "distance"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Hyderabad, Telangana, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "max_daily_distance_km": 5.0
+    }
+   }
+  },
+  {
+   "id": "HH07",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "one stop per day always meets a distance limit; also the data has at least 5 separate groups of 5 places within 7 km each (need 2).",
+   "limit_types": [
+    "distance"
+   ],
+   "request": {
+    "source": "Udaipur, Rajasthan, India",
+    "destination": "Mysuru, Karnataka, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "max_daily_distance_km": 7.0
+    }
+   }
+  },
+  {
+   "id": "HH08",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "one stop per day always meets a distance limit; also the data has at least 10 separate groups of 3 places within 6 km each (need 3).",
+   "limit_types": [
+    "distance"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Kochi, Kerala, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_daily_distance_km": 6.0
+    }
+   }
+  },
+  {
+   "id": "HH09",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "the data has at least 15 separate groups of 2 places within 5 km each (need 4).",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Pune, Maharashtra, India",
+    "days": 4,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_daily_distance_km": 5.0,
+     "min_attractions_per_day": 2
+    }
+   }
+  },
+  {
+   "id": "HH10",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "the data has at least 17 separate groups of 2 places within 8 km each (need 2).",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Mumbai, Maharashtra, India",
+    "destination": "Goa, Goa, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "max_daily_distance_km": 8.0,
+     "min_attractions_per_day": 2
+    }
+   }
+  },
+  {
+   "id": "HH11",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "one stop per day always meets a distance limit; also the data has at least 7 separate groups of 4 places within 7 km each (need 3).",
+   "limit_types": [
+    "distance"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_daily_distance_km": 7.0
+    }
+   }
+  },
+  {
+   "id": "HH12",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "minimum 5/day x 3 days = 15 stops, and the data has 36 places.",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "min_attractions_per_day": 5
+    }
+   }
+  },
+  {
+   "id": "HH13",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "minimum 5/day x 4 days = 20 stops, and the data has 35 places.",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Chennai, Tamil Nadu, India",
+    "days": 4,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "min_attractions_per_day": 5
+    }
+   }
+  },
+  {
+   "id": "HH14",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "minimum 5/day x 2 days = 10 stops, and the data has 34 places.",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Jaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "min_attractions_per_day": 5
+    }
+   }
+  },
+  {
+   "id": "HH15",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "'Cedar Bazaar' exists in the data and day 2 is within the trip.",
+   "limit_types": [
+    "fixed_day_must_visit",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Pune, Maharashtra, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [
+     {
+      "name": "Cedar Bazaar",
+      "day": 2
+     }
+    ],
+    "travel_mode": "bus",
+    "constraints": {
+     "must_visit_locations": [
+      "Cedar Bazaar"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HH16",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "'Opal Mandir' exists in the data and day 1 is within the trip; one stop per day meets 15 km.",
+   "limit_types": [
+    "distance",
+    "fixed_day_must_visit",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Mumbai, Maharashtra, India",
+    "destination": "Delhi, Delhi, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [
+     {
+      "name": "Opal Mandir",
+      "day": 1
+     }
+    ],
+    "travel_mode": "flight",
+    "constraints": {
+     "must_visit_locations": [
+      "Opal Mandir"
+     ],
+     "max_daily_distance_km": 15.0
+    }
+   }
+  },
+  {
+   "id": "HH17",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "'Ivory Bastion' exists in the data and day 1 is within the trip; one stop per day meets 15 km.",
+   "limit_types": [
+    "distance",
+    "fixed_day_must_visit",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [
+     {
+      "name": "Ivory Bastion",
+      "day": 1
+     }
+    ],
+    "travel_mode": "train",
+    "constraints": {
+     "must_visit_locations": [
+      "Ivory Bastion"
+     ],
+     "max_daily_distance_km": 15.0
+    }
+   }
+  },
+  {
+   "id": "HH18",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "avoids the 'Museums' category: 31 places outside it remain, enough for 9 stops. 3 'Museums' place(s) don't have 'museum' in their name.",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "request": {
+    "source": "Mumbai, Maharashtra, India",
+    "destination": "Kochi, Kerala, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "locations_to_avoid": [
+      "museum"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HH19",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "avoids the 'Religion' category: 28 places outside it remain, enough for 15 stops. 4 'Religion' place(s) don't have 'religion' in their name.",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "locations_to_avoid": [
+      "religion"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HH20",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "avoids the 'Gardens' category: 31 places outside it remain, enough for 12 stops. 1 'Gardens' place(s) don't have 'garden' in their name.",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Hyderabad, Telangana, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "locations_to_avoid": [
+      "garden"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HH21",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "avoids the 'Beaches' category: 29 places outside it remain, enough for 8 stops. 2 'Beaches' place(s) don't have 'beach' in their name.",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "locations_to_avoid": [
+      "beach"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HH22",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 40,200 is below the expected cost (INR 74,910) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 13,530); 'Coral City Mall' exists in the data.",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Jaipur, Rajasthan, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "must_visit_locations": [
+      "Coral City Mall"
+     ],
+     "max_budget": 40200.0
+    }
+   }
+  },
+  {
+   "id": "HH23",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 26,600 is below the expected cost (INR 39,160) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 16,940); one stop per day meets 8 km.",
+   "limit_types": [
+    "budget",
+    "distance"
+   ],
+   "request": {
+    "source": "Mysuru, Karnataka, India",
+    "destination": "Hyderabad, Telangana, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_daily_distance_km": 8.0,
+     "max_budget": 26600.0
+    }
+   }
+  },
+  {
+   "id": "HH24",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "budget cap INR 26,500 is below the expected cost (INR 35,970) but above the cheapest valid plan (all Budget tier, 3 stop(s)/day = INR 16,830); 31 places without 'Tiffin' cover 3/day.",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "min_attractions_per_day": 3,
+     "locations_to_avoid": [
+      "Tiffin"
+     ],
+     "max_budget": 26500.0
+    }
+   }
+  },
+  {
+   "id": "HH25",
+   "difficulty": "hard",
+   "expected": "possible",
+   "reason": "the data has at least 11 separate groups of 3 places within 6 km each (need 2), including one with 'Saffron Ramparts'.",
+   "limit_types": [
+    "distance",
+    "min_attractions",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Chennai, Tamil Nadu, India",
+    "destination": "Bengaluru, Karnataka, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Budget",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_daily_distance_km": 6.0,
+     "min_attractions_per_day": 3,
+     "must_visit_locations": [
+      "Saffron Ramparts"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HX01",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, bus) costs INR 6,710, above the INR 3,300 cap.",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Hyderabad, Telangana, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 1,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_budget": 3300.0
+    }
+   }
+  },
+  {
+   "id": "HX02",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, car) costs INR 9,020, above the INR 2,000 cap.",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Relaxed"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_budget": 2000.0
+    }
+   }
+  },
+  {
+   "id": "HX03",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, bus) costs INR 64,350, above the INR 15,700 cap.",
+   "limit_types": [
+    "budget"
+   ],
+   "request": {
+    "source": "Mumbai, Maharashtra, India",
+    "destination": "Jaipur, Rajasthan, India",
+    "days": 5,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "max_budget": 15700.0
+    }
+   }
+  },
+  {
+   "id": "HX04",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "must-visit 'Kesar Rose Garden' contains the avoided word 'garden'.",
+   "limit_types": [
+    "avoid_name",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Kochi, Kerala, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "must_visit_locations": [
+      "Kesar Rose Garden"
+     ],
+     "locations_to_avoid": [
+      "garden"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HX05",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "must-visit 'Amber Garden' contains the avoided word 'garden'.",
+   "limit_types": [
+    "avoid_name",
+    "must_visit"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "must_visit_locations": [
+      "Amber Garden"
+     ],
+     "locations_to_avoid": [
+      "garden"
+     ]
+    }
+   }
+  },
+  {
+   "id": "HX06",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "minimum 5/day x 7 days = 35 stops, but the data has only 34 places.",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Goa, Goa, India",
+    "destination": "Jaipur, Rajasthan, India",
+    "days": 7,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "min_attractions_per_day": 5
+    }
+   }
+  },
+  {
+   "id": "HX07",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "minimum 6/day x 7 days = 42 stops, but the data has only 35 places.",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Mumbai, Maharashtra, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 7,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Luxury",
+      "pace": "Fast"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "bus",
+    "constraints": {
+     "min_attractions_per_day": 6
+    }
+   }
+  },
+  {
+   "id": "HX08",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "3 stops a day need 2 leg(s) of at least 0.45 km each (0.89 km), above the 0.54 km limit.",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Chennai, Tamil Nadu, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Beaches",
+       "Food"
+      ],
+      "budget": "Budget",
+      "pace": "Fast"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "train",
+    "constraints": {
+     "max_daily_distance_km": 0.54,
+     "min_attractions_per_day": 3
+    }
+   }
+  },
+  {
+   "id": "HX09",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "3 stops a day need 2 leg(s) of at least 0.40 km each (0.79 km), above the 0.48 km limit.",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "request": {
+    "source": "Pune, Maharashtra, India",
+    "destination": "Mumbai, Maharashtra, India",
+    "days": 2,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Luxury",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "Religion",
+       "History"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Meera",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Kabir",
+      "interests": [
+       "Food",
+       "Shopping"
+      ],
+      "budget": "Budget",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "car",
+    "constraints": {
+     "max_daily_distance_km": 0.48,
+     "min_attractions_per_day": 3
+    }
+   }
+  },
+  {
+   "id": "HX10",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "reason": "'Hidden Lagoon Steps' is not in the place data, so it can only be added at an unverified location.",
+   "limit_types": [
+    "must_visit"
+   ],
+   "request": {
+    "source": "Delhi, Delhi, India",
+    "destination": "Udaipur, Rajasthan, India",
+    "days": 3,
+    "travelers": [
+     {
+      "name": "Asha",
+      "interests": [
+       "Nature",
+       "Photography"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     },
+     {
+      "name": "Ravi",
+      "interests": [
+       "History",
+       "Culture"
+      ],
+      "budget": "Medium",
+      "pace": "Balanced"
+     }
+    ],
+    "mandatory_visits": [],
+    "travel_mode": "flight",
+    "constraints": {
+     "must_visit_locations": [
+      "Hidden Lagoon Steps"
+     ]
+    }
+   }
+  }
+ ]
+}
