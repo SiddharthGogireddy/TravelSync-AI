@@ -17,6 +17,7 @@
 - **Multimodal Planning with Gemini**: Generates comprehensive, balanced day schedules tailored to traveler preferences (pace, budget, interests, dietary needs).
 - **Graceful Deterministic Fallback**: Maintains robust offline itinerary synthesis if external AI services are unreachable or throttled.
 - **Natural Language Conversational Editing**: Update trips in plain English (e.g., *"Make Day 2 more relaxed and add historic landmarks"*).
+- **Automatic Constraint Repair**: When a plan breaks your limits (daily distance, budget, minimum attractions, must-visit or avoided places), the planner fixes it with plain rules, without the AI: it reorders, moves or swaps stops, adds missing must-visits, and steps hotel, food or activity tiers down to cheaper options. Must-visits are never removed and opening hours are kept. Every change, and anything it couldn't fix, is listed in the trip's constraints card. *Single-destination trips only for now: multi-destination trips are not checked against planning constraints or repaired yet.*
 
 ### 2. Multi-Destination & Smart Date Selection
 - **Multi-City Routing**: Organizes complex multi-destination trips with segmented day allocations, transport time calculations, and stopover recommendations.

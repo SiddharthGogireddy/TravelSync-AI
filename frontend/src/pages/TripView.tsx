@@ -1074,6 +1074,13 @@ export default function TripView() {
 
   const travelLegs = (trip as any)?.inter_destination_travel || [];
   const constraintAnalysis = (trip as any)?.constraint_analysis;
+  const repairLog = (trip as any)?.repair_log;
+  const repairStatusLabels: Record<string, string> = {
+    no_changes_needed: "No changes needed",
+    repaired: "Plan repaired",
+    partially_repaired: "Partly repaired",
+    unrepairable: "Could not be repaired",
+  };
   const weatherReplanning = (trip as any)?.weather_replanning;
   const routeAttractions: any[] = (trip as any)?.route_attractions || [];
   const transportRecs = (trip as any)?.transport_recommendations;
@@ -1999,15 +2006,19 @@ export default function TripView() {
             </div>
             <span
               style={{
-                background: constraintAnalysis.violations?.length ? "#fee2e2" : "#dcfce7",
-                color: constraintAnalysis.violations?.length ? "#991b1b" : "#166534",
+                background: constraintAnalysis.violations?.length ? "#fee2e2" : repairLog?.unverified_must_visits?.length ? "#fef3c7" : "#dcfce7",
+                color: constraintAnalysis.violations?.length ? "#991b1b" : repairLog?.unverified_must_visits?.length ? "#92400e" : "#166534",
                 padding: "6px 14px",
                 borderRadius: 20,
                 fontSize: "0.82rem",
                 fontWeight: 700,
               }}
             >
-              {constraintAnalysis.violations?.length ? "Constraints Adjusted" : "✓ All Constraints Met"}
+              {constraintAnalysis.violations?.length
+                ? "Constraints Adjusted"
+                : repairLog?.unverified_must_visits?.length
+                  ? "⚠ Met, Locations Not Verified"
+                  : "✓ All Constraints Met"}
             </span>
           </div>
 
@@ -2087,7 +2098,7 @@ export default function TripView() {
               {constraintAnalysis.details.max_budget && (
                 <div>
                   <span style={{ color: "#64748b" }}>Budget Cap: </span>
-                  <strong>${constraintAnalysis.details.max_budget}</strong> (Est: ${constraintAnalysis.details.estimated_total_cost})
+                  <strong>₹{Number(constraintAnalysis.details.max_budget).toLocaleString("en-IN")}</strong> (Est: ₹{Number(constraintAnalysis.details.estimated_total_cost).toLocaleString("en-IN")})
                 </div>
               )}
               {constraintAnalysis.details.must_visit_included?.length > 0 && (
@@ -2119,6 +2130,76 @@ export default function TripView() {
                   <li key={i}>{v}</li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {repairLog && repairLog.status && repairLog.status !== "no_constraints" && (
+            <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid #f1f5f9", fontSize: "0.84rem", color: "#334155" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline", marginBottom: 6 }}>
+                <strong style={{ color: "#0f172a" }}>Automatic repair:</strong>
+                <span>{repairStatusLabels[repairLog.status] || repairLog.status}</span>
+                <span style={{ color: "#64748b" }}>
+                  · Problems: {repairLog.problems_before?.length ?? 0} before → {repairLog.problems_after?.length ?? 0} after
+                </span>
+              </div>
+
+              {repairLog.changes?.some((c: any) => c.type === "tier_downgrade") && (
+                <div style={{ margin: "6px 0", padding: "8px 12px", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, color: "#92400e" }}>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Changed from what you picked:</div>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {repairLog.changes
+                      .filter((c: any) => c.type === "tier_downgrade")
+                      .map((c: any, i: number) => (
+                        <li key={i}>
+                          {c.category}: {c.from} to {c.to}
+                          {c.traveler ? ` (${c.traveler})` : ""}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
+
+              {repairLog.changes?.some((c: any) => c.type !== "tier_downgrade") && (
+                <div style={{ margin: "6px 0" }}>
+                  <div style={{ fontWeight: 600, marginBottom: 2 }}>Changes made:</div>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {repairLog.changes
+                      .filter((c: any) => c.type !== "tier_downgrade")
+                      .map((c: any, i: number) => (
+                        <li key={i} style={c.location_verified === false ? { color: "#b45309" } : undefined}>
+                          {c.description}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
+
+              {repairLog.unverified_must_visits?.length > 0 && (
+                <div style={{ margin: "6px 0", color: "#b45309" }}>
+                  ⚠ Location not verified:{" "}
+                  {repairLog.unverified_must_visits
+                    .map((u: any) => `${u.name} (Day ${u.day})`)
+                    .join(", ")}
+                  . Check these places yourself before you go.
+                </div>
+              )}
+
+              {repairLog.unresolved?.length > 0 && (
+                <div style={{ margin: "6px 0" }}>
+                  <div style={{ fontWeight: 600, marginBottom: 2, color: "#991b1b" }}>Not fixed:</div>
+                  <ul style={{ margin: 0, paddingLeft: 18, color: "#b91c1c" }}>
+                    {repairLog.unresolved.map((u: any, i: number) => (
+                      <li key={i}>
+                        <strong>{u.problem}:</strong> {u.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {repairLog.stopped_because && (
+                <div style={{ color: "#64748b", fontStyle: "italic" }}>{repairLog.stopped_because}</div>
+              )}
             </div>
           )}
         </div>

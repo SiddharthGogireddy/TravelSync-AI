@@ -55,10 +55,14 @@ def calculate_budget(
 
     for traveler in safe_travelers:
         budget_tier = traveler.get("budget", "Medium")
+        # Optional per-category overrides (set by constraint repair); default to the traveler's tier.
+        hotel_tier = traveler.get("hotel_tier") or budget_tier
+        food_tier = traveler.get("food_tier") or budget_tier
+        activity_tier = traveler.get("activity_tier") or budget_tier
 
-        hotel = HOTEL_COST.get(budget_tier, 2500) * days
-        food = FOOD_COST.get(budget_tier, 800) * days
-        activities = round((ACTIVITY_COST.get(budget_tier, 700) * activity_count) / traveler_count)
+        hotel = HOTEL_COST.get(hotel_tier, 2500) * days
+        food = FOOD_COST.get(food_tier, 800) * days
+        activities = round((ACTIVITY_COST.get(activity_tier, 700) * activity_count) / traveler_count)
         transport = transport_per_person
 
         share = hotel + food + activities + transport

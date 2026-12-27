@@ -57,7 +57,6 @@ async def build_trip(request, owner_id=None):
     from backend.services.planner.constraint_engine import (
         validate_constraints,
         filter_avoided_locations,
-        evaluate_constraints_satisfaction,
     )
     is_valid_constraints, constraint_errors = validate_constraints(constraints_dict)
     if not is_valid_constraints:
@@ -344,6 +343,8 @@ async def build_trip(request, owner_id=None):
 
     matched_places = cleaned_places
     print("Unique places before route attractions:", len(matched_places))
+    # Real destination places only (route stops are synthetic) for constraint repair.
+    destination_candidates = list(matched_places)
     matched_places = await get_route_attractions(
         route,
         matched_places,
@@ -403,20 +404,38 @@ async def build_trip(request, owner_id=None):
         matched_places[:3]
     )
 
-    scheduled_activity_count = sum(
-    len(places)
-    for places in day_schedule.values()
-)
-
-    budget = calculate_budget(
-        traveler_profiles,
-        days,
-        travel_mode,
-        hotel_list,
-        matched_places,
-        scheduled_activity_count=
-            scheduled_activity_count,
+    def _budget_for(schedule, profiles):
+        return calculate_budget(
+            profiles,
+            days,
+            travel_mode,
+            hotel_list,
+            matched_places,
+            scheduled_activity_count=sum(
+                len(day_places) for day_places in schedule.values()
+            ),
         )
+
+    # Repair constraint violations before the budget, meals, dashboard and other
+    # schedule-dependent values are finalized, so nothing below is out of date.
+    from backend.services.planner.constraint_repair import repair_plan
+    repair = repair_plan(
+        day_schedule,
+        constraints_dict,
+        mandatory_visits=[visit.dict() for visit in mandatory_visits],
+        candidates=destination_candidates,
+        travelers=traveler_profiles,
+        travel_mode=travel_mode,
+        weather=weather_summary,
+        budget_fn=_budget_for,
+        pace=traveler_profiles[0]["pace"] if traveler_profiles else "Balanced",
+        days=days,
+    )
+    day_schedule = repair["day_schedule"]
+    traveler_profiles = repair["travelers"]
+    budget = repair["budget"]
+    constraint_analysis = repair["constraint_analysis"]
+    repair_log = repair["repair_log"]
 
     
     trip_data = {
@@ -461,13 +480,8 @@ async def build_trip(request, owner_id=None):
         "budget": budget,
     }
 
-    constraint_analysis = evaluate_constraints_satisfaction(
-        day_schedule,
-        budget,
-        constraints_dict,
-        mandatory_visits=[visit.dict() for visit in mandatory_visits],
-    )
     trip_data["constraint_analysis"] = constraint_analysis
+    trip_data["repair_log"] = repair_log
     trip_data["constraints"] = constraints_dict
     trip_data["opening_hours_notes"] = opening_hours_notes
     trip_data["weather_replanning"] = weather_replanning
@@ -511,6 +525,7 @@ async def build_trip(request, owner_id=None):
         trip_data
     )
     trip_data["dashboard"]["constraint_analysis"] = constraint_analysis
+    trip_data["dashboard"]["repair_log"] = repair_log
 
 
     trip_data["summary"] = build_summary(
