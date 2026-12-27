@@ -1,0 +1,4815 @@
+{
+ "meta": {
+  "commit": "bc2c0be",
+  "dirty": true,
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "runs_per_mode": 5,
+  "equivalence": {
+   "commit": "43e881d",
+   "identical": 50,
+   "different": [],
+   "error": null
+  },
+  "backend_data_unchanged": true
+ },
+ "trips": [
+  {
+   "id": "E01",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 48,000 is about twice the expected cost (INR 23,980); must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.006959100000131002,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.008183300000382587,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E02",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget"
+   ],
+   "reason": "budget cap INR 77,600 is about twice the expected cost (INR 38,775); avoided words appear in place names, which the planner already filters.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Mehr Bazaar [Malls] matches avoided 'Mall'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 38775,
+    "stable": true,
+    "median_s": 0.008300300000882999,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Mehr Bazaar [Malls] matches avoided 'Mall'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 38775,
+    "stable": true,
+    "median_s": 0.009518199999547505,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E03",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance"
+   ],
+   "reason": "budget cap INR 354,600 is about twice the expected cost (INR 177,319); 120 km/day exceeds 4 legs across the whole 29 km city area.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 177319,
+    "stable": true,
+    "median_s": 0.011004099999809114,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 177319,
+    "stable": true,
+    "median_s": 0.012481900000238966,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E04",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 11,700 is about twice the expected cost (INR 5,830); minimum 2/day is below the pace limit of 5.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 5,
+    "cost": 5830,
+    "stable": true,
+    "median_s": 0.006164599999465281,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 5,
+    "cost": 5830,
+    "stable": true,
+    "median_s": 0.006476200000179233,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E05",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 117,500 is about twice the expected cost (INR 58,740); 120 km/day exceeds 4 legs across the whole 29 km city area; must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 58740,
+    "stable": true,
+    "median_s": 0.010258999999678053,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 58740,
+    "stable": true,
+    "median_s": 0.011499799999910465,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E06",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 93,500 is about twice the expected cost (INR 46,750); minimum 2/day is below the pace limit of 3; avoided words appear in place names, which the planner already filters.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 46750,
+    "stable": true,
+    "median_s": 0.00896880000072997,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 46750,
+    "stable": true,
+    "median_s": 0.01004910000028758,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E07",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 166,800 is about twice the expected cost (INR 83,380); 120 km/day exceeds 4 legs across the whole 29 km city area; minimum 3/day is below the pace limit of 5.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 83380,
+    "stable": true,
+    "median_s": 0.009417399999620102,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 83380,
+    "stable": true,
+    "median_s": 0.008655499999804306,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E08",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 369,600 is about twice the expected cost (INR 184,800); must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 184800,
+    "stable": true,
+    "median_s": 0.011365800000021409,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 184800,
+    "stable": true,
+    "median_s": 0.0131387999999788,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E09",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "distance"
+   ],
+   "reason": "budget cap INR 44,400 is about twice the expected cost (INR 22,220); 120 km/day exceeds 4 legs across the whole 29 km city area; avoided words appear in place names, which the planner already filters.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 22220,
+    "stable": true,
+    "median_s": 0.00698389999979554,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 22220,
+    "stable": true,
+    "median_s": 0.007530000000770087,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E10",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 16,700 is about twice the expected cost (INR 8,360); 120 km/day exceeds 4 legs across the whole 29 km city area; minimum 1/day is below the pace limit of 4.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 4,
+    "cost": 8360,
+    "stable": true,
+    "median_s": 0.007113699999536038,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 4,
+    "cost": 8360,
+    "stable": true,
+    "median_s": 0.007662799999707204,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E11",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 314,800 is about twice the expected cost (INR 157,410); must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 18,
+    "cost": 157410,
+    "stable": true,
+    "median_s": 0.012075800000275194,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 18,
+    "cost": 157410,
+    "stable": true,
+    "median_s": 0.01331579999987298,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E12",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 180,400 is about twice the expected cost (INR 90,200); minimum 3/day is below the pace limit of 5; avoided words appear in place names, which the planner already filters.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 90200,
+    "stable": true,
+    "median_s": 0.01224869999987277,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 90200,
+    "stable": true,
+    "median_s": 0.011721799999577343,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E13",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 149,800 is about twice the expected cost (INR 74,910); 120 km/day exceeds 4 legs across the whole 29 km city area; must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 74910,
+    "stable": true,
+    "median_s": 0.008842100000038045,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 74910,
+    "stable": true,
+    "median_s": 0.009779799999705574,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E14",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 78,300 is about twice the expected cost (INR 39,160); minimum 2/day is below the pace limit of 4; avoided words appear in place names, which the planner already filters.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.008106000000225322,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.00864960000035353,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "E15",
+   "difficulty": "easy",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 291,300 is about twice the expected cost (INR 145,640); 120 km/day exceeds 4 legs across the whole 29 km city area; must-visit places exist in the data.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 145640,
+    "stable": true,
+    "median_s": 0.012319500000558037,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 145640,
+    "stable": true,
+    "median_s": 0.01331449999997858,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H01",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "budget cap INR 59,700 is below the expected cost (INR 87,780) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 25,410).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 87,780 (limit INR 59,700)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 87780,
+    "stable": true,
+    "median_s": 0.010241599999972095,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 54120,
+    "stable": true,
+    "median_s": 0.013834700000188604,
+    "lowered_tiers": [
+     "Hotel: Luxury to Budget (Asha)",
+     "Activities: Luxury to Medium (Asha)"
+    ],
+    "changes": 3,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H02",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "budget cap INR 18,200 is below the expected cost (INR 25,080) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 7,920).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 25,080 (limit INR 18,200)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 25080,
+    "stable": true,
+    "median_s": 0.0072350999998889165,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 13640,
+    "stable": true,
+    "median_s": 0.0091588999994201,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Activities: Medium to Budget (Asha)"
+    ],
+    "changes": 2,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H03",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "budget cap INR 66,400 is below the expected cost (INR 93,720) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 39,161).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 93,720 (limit INR 66,400)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 93720,
+    "stable": true,
+    "median_s": 0.010451799999827927,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 58080,
+    "stable": true,
+    "median_s": 0.014298600000074657,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Hotel: Medium to Budget (Ravi)",
+     "Hotel: Medium to Budget (Meera)"
+    ],
+    "changes": 3,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H04",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "budget cap INR 73,200 is below the expected cost (INR 133,760) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 32,780).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 133,760 (limit INR 73,200)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 133760,
+    "stable": true,
+    "median_s": 0.01048259999970469,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 70400,
+    "stable": true,
+    "median_s": 0.016536099999939324,
+    "lowered_tiers": [
+     "Hotel: Luxury to Budget (Asha)",
+     "Hotel: Luxury to Budget (Ravi)",
+     "Hotel: Luxury to Budget (Meera)",
+     "Hotel: Luxury to Budget (Kabir)"
+    ],
+    "changes": 8,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H05",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "budget cap INR 25,400 is below the expected cost (INR 28,710) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 22,110).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget",
+     "distances_match",
+     "no_duplicates"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 28,710 (limit INR 25,400)"
+      ]
+     },
+     "distances_match": {
+      "ok": false,
+      "problems": [
+       "Day 1: Rainbow Tiffin House says 7.87 km from Opal Museum, actual 6.86 km"
+      ]
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": false,
+      "problems": [
+       "'Rainbow Tiffin House' appears more than once (Day 3)"
+      ]
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 28710,
+    "stable": true,
+    "median_s": 0.008935099999689555,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 24860,
+    "stable": true,
+    "median_s": 0.015004400000179885,
+    "lowered_tiers": [],
+    "changes": 7,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H06",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance"
+   ],
+   "reason": "one stop per day always meets a distance limit; also the data has at least 6 separate groups of 4 places within 6.0 km each (need 3).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 7.13 km (limit 6.0 km)",
+       "Day 2 travels 7.33 km (limit 6.0 km)",
+       "Day 3 travels 30.53 km (limit 6.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 35970,
+    "stable": true,
+    "median_s": 0.00857240000004822,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 35970,
+    "stable": true,
+    "median_s": 0.1154701000004934,
+    "lowered_tiers": [],
+    "changes": 5,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H07",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance"
+   ],
+   "reason": "one stop per day always meets a distance limit; also the data has at least 4 separate groups of 5 places within 5.0 km each (need 2).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 15.48 km (limit 5.0 km)",
+       "Day 2 travels 25.00 km (limit 5.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 41360,
+    "stable": true,
+    "median_s": 0.00883330000033311,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 2 travels 5.34 km (limit 5.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 41360,
+    "stable": true,
+    "median_s": 0.24244910000015807,
+    "lowered_tiers": [],
+    "changes": 5,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Daily travel distance",
+      "reason": "Every possible change for this made a higher-priority problem worse."
+     }
+    ]
+   }
+  },
+  {
+   "id": "H08",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "the data has at least 8 separate groups of 3 places within 4.0 km each (need 2).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 5.24 km (limit 4.0 km)",
+       "Day 2 travels 6.72 km (limit 4.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 9460,
+    "stable": true,
+    "median_s": 0.007086100000378792,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 9460,
+    "stable": true,
+    "median_s": 0.03615780000018276,
+    "lowered_tiers": [],
+    "changes": 2,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H09",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "the data has at least 10 separate groups of 3 places within 7.0 km each (need 3).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 14.07 km (limit 7.0 km)",
+       "Day 2 travels 8.32 km (limit 7.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 76560,
+    "stable": true,
+    "median_s": 0.011715700000422657,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 76560,
+    "stable": true,
+    "median_s": 0.06599519999963377,
+    "lowered_tiers": [],
+    "changes": 3,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H10",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "the data has at least 17 separate groups of 2 places within 8.0 km each (need 4).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 4 travels 30.77 km (limit 8.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 78320,
+    "stable": true,
+    "median_s": 0.010988199999701465,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 16,
+    "cost": 78320,
+    "stable": true,
+    "median_s": 0.07336130000021512,
+    "lowered_tiers": [],
+    "changes": 2,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H11",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "the data has at least 6 separate groups of 4 places within 6.0 km each (need 2).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 14.12 km (limit 6.0 km)",
+       "Day 2 travels 11.04 km (limit 6.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 62700,
+    "stable": true,
+    "median_s": 0.00905990000046586,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 62700,
+    "stable": true,
+    "median_s": 0.1909058000001096,
+    "lowered_tiers": [],
+    "changes": 3,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H12",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "reason": "minimum 5/day x 2 days = 10 stops, and the data has 33 places.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 25080,
+    "stable": true,
+    "median_s": 0.009384500000123808,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 25080,
+    "stable": true,
+    "median_s": 0.00886609999997745,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H13",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "reason": "minimum 4/day x 3 days = 12 stops, and the data has 33 places.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 30360,
+    "stable": true,
+    "median_s": 0.008706399999937275,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 30360,
+    "stable": true,
+    "median_s": 0.01118899999983114,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H14",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "reason": "minimum 6/day x 2 days = 12 stops, and the data has 33 places.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 35640,
+    "stable": true,
+    "median_s": 0.008243700000093668,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 35640,
+    "stable": true,
+    "median_s": 0.009213199999976496,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H15",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "fixed_day_must_visit",
+    "must_visit"
+   ],
+   "reason": "'Cedar Museum' exists in the data and day 3 is within the trip.",
+   "off": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 55440,
+    "stable": true,
+    "median_s": 0.008741000000554777,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 55440,
+    "stable": true,
+    "median_s": 0.009068999999726657,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H16",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "fixed_day_must_visit",
+    "min_attractions",
+    "must_visit"
+   ],
+   "reason": "'Ivory Sands' exists in the data and day 2 is within the trip.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "must_visit"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": false,
+      "problems": [
+       "must-visit 'Ivory Sands' is not on Day 2"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 31240,
+    "stable": true,
+    "median_s": 0.008752799999456329,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "must_visit"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": false,
+      "problems": [
+       "must-visit 'Ivory Sands' is not on Day 2"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 31240,
+    "stable": true,
+    "median_s": 0.007958600000165461,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H17",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "fixed_day_must_visit",
+    "must_visit"
+   ],
+   "reason": "'Peacock Hill Fort' exists in the data and day 1 is within the trip; the data has at least 34 separate groups of 1 places within 15.0 km each (need 3) (one stop per day meets the limit).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 19.97 km (limit 15.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 38940,
+    "stable": true,
+    "median_s": 0.012548599999718135,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 38940,
+    "stable": true,
+    "median_s": 0.05643609999970067,
+    "lowered_tiers": [],
+    "changes": 1,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H18",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "reason": "avoids the 'Museums' category: 28 places outside it remain, enough for 12 stops. Some 'Museums' places don't have 'museum' in their name.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Ivory Art Gallery House [Museums] matches avoided 'museum'",
+       "Day 1: Banyan Archive House [Museums] matches avoided 'museum'",
+       "Day 2: Copper Collection Hall [Museums] matches avoided 'museum'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 58740,
+    "stable": true,
+    "median_s": 0.009215700000822835,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Ivory Art Gallery House [Museums] matches avoided 'museum'",
+       "Day 1: Banyan Archive House [Museums] matches avoided 'museum'",
+       "Day 2: Copper Collection Hall [Museums] matches avoided 'museum'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 58740,
+    "stable": true,
+    "median_s": 0.01074479999988398,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H19",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "reason": "avoids the 'Museums' category: 30 places outside it remain, enough for 10 stops. Some 'Museums' places don't have 'museum' in their name.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Granite Art Gallery House [Museums] matches avoided 'museum'",
+       "Day 2: Kesar Archive House [Museums] matches avoided 'museum'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 25080,
+    "stable": true,
+    "median_s": 0.00774840000030963,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Granite Art Gallery House [Museums] matches avoided 'museum'",
+       "Day 2: Kesar Archive House [Museums] matches avoided 'museum'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 25080,
+    "stable": true,
+    "median_s": 0.009795099999792,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H20",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "reason": "avoids the 'Religion' category: 31 places outside it remain, enough for 8 stops. Some 'Religion' places don't have 'religion' in their name.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Banyan Mandir [Religion] matches avoided 'religion'",
+       "Day 1: Opal Temple [Religion] matches avoided 'religion'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 16720,
+    "stable": true,
+    "median_s": 0.009641200000260142,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Banyan Mandir [Religion] matches avoided 'religion'",
+       "Day 1: Opal Temple [Religion] matches avoided 'religion'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 16720,
+    "stable": true,
+    "median_s": 0.010074299999359937,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H21",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_category"
+   ],
+   "reason": "avoids the 'Beaches' category: 32 places outside it remain, enough for 9 stops. Some 'Beaches' places don't have 'beach' in their name.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Coral Sands [Beaches] matches avoided 'beach'",
+       "Day 1: Mango Cove [Beaches] matches avoided 'beach'",
+       "Day 3: Ivory Sands [Beaches] matches avoided 'beach'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 78210,
+    "stable": true,
+    "median_s": 0.011535300000105053,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Coral Sands [Beaches] matches avoided 'beach'",
+       "Day 1: Mango Cove [Beaches] matches avoided 'beach'",
+       "Day 3: Ivory Sands [Beaches] matches avoided 'beach'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 9,
+    "cost": 78210,
+    "stable": true,
+    "median_s": 0.011577000000215776,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "no_changes_needed",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H22",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "must_visit"
+   ],
+   "reason": "budget cap INR 47,400 is below the expected cost (INR 77,880) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 16,940); 'Sitar Museum' exists in the data.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 77,880 (limit INR 47,400)"
+      ]
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 77880,
+    "stable": true,
+    "median_s": 0.011396599999898172,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 44880,
+    "stable": true,
+    "median_s": 0.013532900000427617,
+    "lowered_tiers": [
+     "Hotel: Luxury to Medium (Asha)",
+     "Activities: Luxury to Medium (Asha)",
+     "Hotel: Luxury to Medium (Ravi)",
+     "Activities: Luxury to Medium (Ravi)"
+    ],
+    "changes": 4,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H23",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "budget",
+    "distance"
+   ],
+   "reason": "budget cap INR 43,700 is below the expected cost (INR 62,040) but above the cheapest valid plan (all Budget tier, 1 stop(s)/day = INR 25,410); one stop per day meets 8 km.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance",
+     "budget"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 15.48 km (limit 8.0 km)",
+       "Day 2 travels 25.00 km (limit 8.0 km)",
+       "Day 3 travels 10.77 km (limit 8.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 62,040 (limit INR 43,700)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 62040,
+    "stable": true,
+    "median_s": 0.013085900000078254,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 40095,
+    "stable": true,
+    "median_s": 0.2269813000002614,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Activities: Medium to Budget (Asha)",
+     "Hotel: Medium to Budget (Ravi)"
+    ],
+    "changes": 8,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H24",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "avoid_name",
+    "budget",
+    "min_attractions"
+   ],
+   "reason": "budget cap INR 41,600 is below the expected cost (INR 59,474) but above the cheapest valid plan (all Budget tier, 3 stop(s)/day = INR 23,760); 31 non-mall places cover 3/day.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget",
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 59,474 (limit INR 41,600)"
+      ]
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Orchid Bazaar [Malls] matches avoided 'Mall'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 59474,
+    "stable": true,
+    "median_s": 0.010213399999884132,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Orchid Bazaar [Malls] matches avoided 'Mall'"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 37694,
+    "stable": true,
+    "median_s": 0.011770399999477377,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Hotel: Luxury to Budget (Ravi)"
+    ],
+    "changes": 3,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "H25",
+   "difficulty": "hard",
+   "expected": "possible",
+   "limit_types": [
+    "distance",
+    "min_attractions",
+    "must_visit"
+   ],
+   "reason": "the data has at least 8 separate groups of 3 places within 6.0 km each (need 2), including one with 'Granite Museum'.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 2 travels 9.44 km (limit 6.0 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.007623000000421598,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "pass",
+    "failed_checks": [],
+    "checks": {
+     "distance": {
+      "ok": true,
+      "problems": []
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.04715409999971598,
+    "lowered_tiers": [],
+    "changes": 2,
+    "repair_status": "repaired",
+    "repair_unresolved": []
+   }
+  },
+  {
+   "id": "X01",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, car) costs INR 13,530, above the INR 4,000 cap.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 35,970 (limit INR 4,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 12,
+    "cost": 35970,
+    "stable": true,
+    "median_s": 0.009263799999644107,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 13,530 (limit INR 4,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 3,
+    "cost": 13530,
+    "stable": true,
+    "median_s": 0.01459049999994022,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Food: Medium to Budget (Asha)",
+     "Activities: Medium to Budget (Asha)"
+    ],
+    "changes": 12,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Budget",
+      "reason": "Estimated cost INR 13,530 is above the INR 4,000 limit even with every tier at Budget and only the minimum number of stops per day."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X02",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, flight) costs INR 46,639, above the INR 20,000 cap.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 78,319 (limit INR 20,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 10,
+    "cost": 78319,
+    "stable": true,
+    "median_s": 0.009910300000228744,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 46,639 (limit INR 20,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 2,
+    "cost": 46639,
+    "stable": true,
+    "median_s": 0.017260800000258314,
+    "lowered_tiers": [
+     "Hotel: Medium to Budget (Asha)",
+     "Food: Medium to Budget (Asha)",
+     "Activities: Medium to Budget (Asha)",
+     "Hotel: Medium to Budget (Ravi)",
+     "Food: Medium to Budget (Ravi)",
+     "Activities: Medium to Budget (Ravi)",
+     "Hotel: Medium to Budget (Meera)",
+     "Food: Medium to Budget (Meera)",
+     "Activities: Medium to Budget (Meera)"
+    ],
+    "changes": 17,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Budget",
+      "reason": "Estimated cost INR 46,639 is above the INR 20,000 limit even with every tier at Budget and only the minimum number of stops per day."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X03",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "budget"
+   ],
+   "reason": "cheapest valid plan (all Budget tier, 1 stop/day, bus) costs INR 33,550, above the INR 15,000 cap.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 39,050 (limit INR 15,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 15,
+    "cost": 39050,
+    "stable": true,
+    "median_s": 0.01195220000045083,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "budget"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "budget": {
+      "ok": false,
+      "problems": [
+       "plan costs INR 33,550 (limit INR 15,000)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 5,
+    "cost": 33550,
+    "stable": true,
+    "median_s": 0.018293899999662244,
+    "lowered_tiers": [],
+    "changes": 10,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Budget",
+      "reason": "Estimated cost INR 33,550 is above the INR 15,000 limit even with every tier at Budget and only the minimum number of stops per day."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X04",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "avoid_name",
+    "must_visit"
+   ],
+   "reason": "must-visit 'Garnet Beach' contains the avoided word 'beach'.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Garnet Beach [Must-Visit] matches avoided 'beach'",
+       "Day 1: Coral Sands [Beaches] matches avoided 'beach'",
+       "Day 1: Mango Cove [Beaches] matches avoided 'beach'"
+      ]
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.007606500000292726,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Garnet Beach [Must-Visit] matches avoided 'beach'",
+       "Day 1: Coral Sands [Beaches] matches avoided 'beach'",
+       "Day 1: Mango Cove [Beaches] matches avoided 'beach'"
+      ]
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 23980,
+    "stable": true,
+    "median_s": 0.00838090000070224,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "unrepairable",
+    "repair_unresolved": [
+     {
+      "problem": "Avoided places",
+      "reason": "Kept Garnet Beach: it matches an avoided keyword but is a must-visit place."
+     },
+     {
+      "problem": "Must-visit places",
+      "reason": "'Garnet Beach' on Day 1 was added, but its location is not verified (it was not found in the place data)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X05",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "avoid_name",
+    "must_visit"
+   ],
+   "reason": "must-visit 'Banyan Hill Fort' contains the avoided word 'fort'.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Banyan Hill Fort [Must-Visit] matches avoided 'fort'"
+      ]
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.008454599999822676,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "avoided"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "avoided": {
+      "ok": false,
+      "problems": [
+       "Day 1: Banyan Hill Fort [Must-Visit] matches avoided 'fort'"
+      ]
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.008841299999403418,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "unrepairable",
+    "repair_unresolved": [
+     {
+      "problem": "Avoided places",
+      "reason": "Kept Banyan Hill Fort: it matches an avoided keyword but is a must-visit place."
+     },
+     {
+      "problem": "Must-visit places",
+      "reason": "'Banyan Hill Fort' on Day 1 was added, but its location is not verified (it was not found in the place data)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X06",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "reason": "minimum 8/day x 7 days = 56 stops, but the data has only 35 places (no repeats).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "min_attractions",
+     "time_order"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": false,
+      "problems": [
+       "Day 3 has 2 stops (minimum 8)",
+       "Day 5 has 2 stops (minimum 8)",
+       "Day 6 has 4 stops (minimum 8)",
+       "Day 7 has 3 stops (minimum 8)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": false,
+      "problems": [
+       "Day 1: Crescent Ramparts arrives 05:40 PM before the previous stop",
+       "Day 2: Hibiscus Old Gate arrives 05:41 PM before the previous stop",
+       "Day 4: Garnet Hill Fort arrives 05:44 PM before the previous stop"
+      ]
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [
+     "Day 1: Saffron Stepwell (06:09 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 1: Crescent Ramparts (05:40 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 1: Indigo Art Gallery House (05:42 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Pearl Collection Hall (07:02 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Hibiscus Old Gate (05:41 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 4: Cedar Hill Fort (05:51 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 4: Garnet Hill Fort (05:44 PM - 05:30 PM, open 09:00 AM - 05:30 PM)"
+    ],
+    "stops": 35,
+    "cost": 144760,
+    "stable": true,
+    "median_s": 0.013961100000415172,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "min_attractions",
+     "time_order"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": false,
+      "problems": [
+       "Day 3 has 2 stops (minimum 8)",
+       "Day 5 has 2 stops (minimum 8)",
+       "Day 6 has 4 stops (minimum 8)",
+       "Day 7 has 3 stops (minimum 8)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": false,
+      "problems": [
+       "Day 1: Crescent Ramparts arrives 05:40 PM before the previous stop",
+       "Day 2: Hibiscus Old Gate arrives 05:41 PM before the previous stop",
+       "Day 4: Garnet Hill Fort arrives 05:44 PM before the previous stop"
+      ]
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [
+     "Day 1: Saffron Stepwell (06:09 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 1: Crescent Ramparts (05:40 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 1: Indigo Art Gallery House (05:42 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Pearl Collection Hall (07:02 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Hibiscus Old Gate (05:41 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 4: Cedar Hill Fort (05:51 PM - 05:30 PM, open 09:00 AM - 05:30 PM)",
+     "Day 4: Garnet Hill Fort (05:44 PM - 05:30 PM, open 09:00 AM - 05:30 PM)"
+    ],
+    "stops": 35,
+    "cost": 144760,
+    "stable": true,
+    "median_s": 0.019734699999389704,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "unrepairable",
+    "repair_unresolved": [
+     {
+      "problem": "Minimum attractions per day",
+      "reason": "No unused place within 5 km of Day 3's stops suits the weather and isn't avoided, and no other day has a spare stop to move."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X07",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "min_attractions"
+   ],
+   "reason": "minimum 6/day x 7 days = 42 stops, but the data has only 35 places.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "min_attractions"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": false,
+      "problems": [
+       "Day 3 has 2 stops (minimum 6)",
+       "Day 4 has 3 stops (minimum 6)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [
+     "Day 1: Lantern Museum (05:03 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 1: Ivory Art Gallery House (05:40 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Sandal Garden (05:52 PM - 07:00 PM, open 06:30 AM - 07:00 PM)",
+     "Day 5: Indigo Sunset Point (05:50 PM - 06:00 PM, open 09:00 AM - 06:00 PM)"
+    ],
+    "stops": 35,
+    "cost": 40810,
+    "stable": true,
+    "median_s": 0.01403550000031828,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "min_attractions"
+    ],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": false,
+      "problems": [
+       "Day 3 has 2 stops (minimum 6)",
+       "Day 4 has 3 stops (minimum 6)"
+      ]
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [
+     "Day 1: Lantern Museum (05:03 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 1: Ivory Art Gallery House (05:40 PM - 05:30 PM, open 10:00 AM - 05:30 PM)",
+     "Day 2: Sandal Garden (05:52 PM - 07:00 PM, open 06:30 AM - 07:00 PM)",
+     "Day 5: Indigo Sunset Point (05:50 PM - 06:00 PM, open 09:00 AM - 06:00 PM)"
+    ],
+    "stops": 35,
+    "cost": 40810,
+    "stable": true,
+    "median_s": 0.017205899999680696,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "unrepairable",
+    "repair_unresolved": [
+     {
+      "problem": "Minimum attractions per day",
+      "reason": "No unused place within 5 km of Day 3's stops suits the weather and isn't avoided, and no other day has a spare stop to move."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X08",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "two stops a day need at least one leg, and no two places are closer than 0.35 km (limit 0.2 km).",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 5.00 km (limit 0.2 km)",
+       "Day 2 travels 4.65 km (limit 0.2 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 36960,
+    "stable": true,
+    "median_s": 0.00818139999955747,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 2.18 km (limit 0.2 km)",
+       "Day 2 travels 3.21 km (limit 0.2 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 36960,
+    "stable": true,
+    "median_s": 0.10403649999989284,
+    "lowered_tiers": [],
+    "changes": 3,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Daily travel distance",
+      "reason": "Every possible change for this made a higher-priority problem worse."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X09",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "distance",
+    "min_attractions"
+   ],
+   "reason": "three stops a day need two legs of at least 0.35 km each (0.7 km), above the 0.5 km limit.",
+   "off": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 4.06 km (limit 0.5 km)",
+       "Day 2 travels 5.79 km (limit 0.5 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 29040,
+    "stable": true,
+    "median_s": 0.007349599999542988,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "fail",
+    "failed_checks": [
+     "distance"
+    ],
+    "checks": {
+     "distance": {
+      "ok": false,
+      "problems": [
+       "Day 1 travels 1.33 km (limit 0.5 km)",
+       "Day 2 travels 2.02 km (limit 0.5 km)"
+      ]
+     },
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "min_attractions": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [],
+    "opening_hours_violations": [],
+    "stops": 6,
+    "cost": 29040,
+    "stable": true,
+    "median_s": 0.06126700000004348,
+    "lowered_tiers": [],
+    "changes": 3,
+    "repair_status": "partially_repaired",
+    "repair_unresolved": [
+     {
+      "problem": "Daily travel distance",
+      "reason": "Every possible change for this made a higher-priority problem worse."
+     }
+    ]
+   }
+  },
+  {
+   "id": "X10",
+   "difficulty": "impossible",
+   "expected": "impossible",
+   "limit_types": [
+    "must_visit"
+   ],
+   "reason": "'Lake Palace Ghat' is not in the place data, so it can only be added at an unverified location.",
+   "off": {
+    "outcome": "unverified",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [
+     "'Lake Palace Ghat' (Day 1) is not a known place"
+    ],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.008179500000551343,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": null,
+    "repair_unresolved": []
+   },
+   "on": {
+    "outcome": "unverified",
+    "failed_checks": [],
+    "checks": {
+     "cost_matches_plan": {
+      "ok": true,
+      "problems": []
+     },
+     "must_visit": {
+      "ok": true,
+      "problems": []
+     },
+     "distances_match": {
+      "ok": true,
+      "problems": []
+     },
+     "time_order": {
+      "ok": true,
+      "problems": []
+     },
+     "no_duplicates": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "unverified": [
+     "'Lake Palace Ghat' (Day 1) is not a known place"
+    ],
+    "opening_hours_violations": [],
+    "stops": 8,
+    "cost": 39160,
+    "stable": true,
+    "median_s": 0.008799199999884877,
+    "lowered_tiers": [],
+    "changes": 0,
+    "repair_status": "unrepairable",
+    "repair_unresolved": [
+     {
+      "problem": "Must-visit places",
+      "reason": "'Lake Palace Ghat' on Day 1 was added, but its location is not verified (it was not found in the place data)."
+     }
+    ]
+   }
+  }
+ ]
+}
