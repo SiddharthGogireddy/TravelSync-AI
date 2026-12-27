@@ -243,6 +243,13 @@ def isolated_storage(tmp_path, monkeypatch):
     monkeypatch.setattr(template_store, "FILE", template_file)
     monkeypatch.setattr(expense_store, "FILE", expense_file)
 
+    # migration_service binds trip_store.FILE and DATA_DIR at import time, so it must be
+    # redirected separately; otherwise backup/claim tests copy the real trips.json into
+    # backend/data/backups/ (and fail on a fresh clone where trips.json doesn't exist).
+    import backend.services.storage.migration_service as migration_service
+    monkeypatch.setattr(migration_service, "TRIPS_FILE", trip_file)
+    monkeypatch.setattr(migration_service, "BACKUP_DIR", tmp_path / "backups")
+
     test_users_db = tmp_path / "users.db"
     test_trips_db = tmp_path / "trips.db"
     test_chat_db = tmp_path / "chat.db"

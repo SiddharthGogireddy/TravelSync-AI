@@ -274,8 +274,10 @@ def test_unowned_legacy_trip_blocks_owner_actions_until_claimed():
     assert "claim-legacy" in res_inv.json().get("detail", "").lower()
 
 
-def test_legacy_preview_and_explicit_claiming_with_backup():
+def test_legacy_preview_and_explicit_claiming_with_backup(isolated_storage):
     """Preview unowned trips, claim a trip explicitly, verify backup creation, and prevent conflicts."""
+    from pathlib import Path
+    test_data_dir = isolated_storage["trip_file"].parent
     trip_id = _create_trip(owner_id=None)
 
     # 1. Migration preview requires authentication
@@ -294,6 +296,8 @@ def test_legacy_preview_and_explicit_claiming_with_backup():
     assert res_backup.status_code == 200
     assert res_backup.json()["success"] is True
     assert "backup_file" in res_backup.json()
+    # Backups must be written to isolated test storage, never to the real backend/data/backups/
+    assert Path(res_backup.json()["backup_path"]).resolve().is_relative_to(test_data_dir.resolve())
 
     # 3. Explicit claiming assigns ownership to authenticated caller and creates automatic backup
     res_claim = client.post(f"/trip/{trip_id}/claim-legacy", headers=_auth_headers("owner_david"))

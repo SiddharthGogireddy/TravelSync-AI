@@ -35,3 +35,10 @@ backend/data/memories_uploads/
 
 brain/
 scratch/
+
+# Local user data (recreated empty by the app when missing)
+backend/data/expenses.json
+backend/data/favorites.json
+backend/data/templates.json
+backend/data/trip_notes.json
+backend/data/trip_ratings.json

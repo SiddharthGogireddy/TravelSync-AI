@@ -3,6 +3,7 @@ import os
 import sys
 import re
 from pathlib import Path
+import pytest
 from PIL import Image
 
 sys.path.insert(0, os.path.abspath("."))
@@ -129,6 +130,10 @@ def test_index_html_pwa_meta_tags():
     assert 'rel="apple-touch-icon"' in content
 
 
+@pytest.mark.skipif(
+    not (DIST_DIR / "index.html").exists(),
+    reason="Frontend production build not found (frontend/dist/index.html missing); run 'npm run build' in frontend/ to enable this test",
+)
 def test_production_build_pwa_assets_present():
     """Verifies production build output in dist/ includes all required PWA assets."""
     assert (DIST_DIR / "manifest.webmanifest").exists()
