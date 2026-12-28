@@ -29,7 +29,7 @@ REPO = HERE.parent
 RUNS = 5
 ORIGINAL = "43e881d"       # last planner without constraint repair
 FIRST_REPAIR = "bc2c0be"   # constraint repair, before the six fixes
-FIRST_RESULTS = "04b42ea"  # commit holding the first benchmark results
+FIRST_RESULTS = "56183e1"  # commit holding the first benchmark results
 
 SETS = {
     "holdout": {"trips": HERE / "trips_holdout.json", "fixtures": HERE / "fixtures" / "cities_holdout.json"},

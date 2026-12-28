@@ -8,7 +8,7 @@ Rerun from the repo root (needs git, to extract the older versions):
 python -m benchmarks.run_benchmark
 ```
 
-Run on commit `04b42ea` with uncommitted changes (the six fixes) · Python 3.12.10 · 5 runs per trip and version.
+Run on commit `56183e1` with uncommitted changes (the six fixes) · Python 3.12.10 · 5 runs per trip and version.
 
 Versions compared, each run in its own process from its own copy of `backend/`:
 
@@ -411,7 +411,7 @@ To show what this alone changes, the first repair (bc2c0be, the version behind t
 
 ## Before fixes: the first results
 
-Kept as they were published in commit `04b42ea` (repair as of `bc2c0be`, old substring checker, development set only). Headings are shifted down one level; nothing else is changed.
+Kept as they were published in commit `56183e1` (repair as of `bc2c0be`, old substring checker, development set only). Headings are shifted down one level; nothing else is changed.
 
 <details><summary>First results (before fixes)</summary>
 
