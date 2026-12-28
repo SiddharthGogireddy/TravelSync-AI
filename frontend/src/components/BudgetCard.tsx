@@ -3,9 +3,9 @@ import { formatCurrency } from "../services/currency";
 
 type BudgetProps = {
   budget: {
-    total_budget: number;
+    total_budget?: number | null;
     estimated_cost: number;
-    remaining: number;
+    remaining?: number | null;
     average_per_day: number;
     average_per_person: number;
     status: string;
@@ -22,10 +22,13 @@ export default function BudgetCard({
   originalCurrency,
   formatAmount,
 }: BudgetProps) {
+  // Total, Remaining and Status only exist when the user set a budget cap.
+  const cap = budget?.total_budget || 0;
+  const hasCap = cap > 0;
+  const remaining = budget?.remaining ?? cap - (budget?.estimated_cost ?? 0);
+
   const safeBudget = {
-    total_budget: budget?.total_budget ?? 0,
     estimated_cost: budget?.estimated_cost ?? 0,
-    remaining: budget?.remaining ?? 0,
     average_per_day: budget?.average_per_day ?? 0,
     average_per_person: budget?.average_per_person ?? 0,
     status: budget?.status ?? "Within Budget",
@@ -48,15 +51,17 @@ export default function BudgetCard({
   return (
     <div className="budget-card">
       <div className="budget-grid">
-        <div className="budget-item">
-          <span>Total Budget</span>
-          <h3>{renderValue(safeBudget.total_budget)}</h3>
-          {isConverted && (
-            <small style={{ color: "#64748b", fontSize: "0.72rem" }}>
-              Orig: {formatCurrency(safeBudget.total_budget, origCurr)}
-            </small>
-          )}
-        </div>
+        {hasCap && (
+          <div className="budget-item">
+            <span>Total Budget</span>
+            <h3>{renderValue(cap)}</h3>
+            {isConverted && (
+              <small style={{ color: "#64748b", fontSize: "0.72rem" }}>
+                Orig: {formatCurrency(cap, origCurr)}
+              </small>
+            )}
+          </div>
+        )}
 
         <div className="budget-item">
           <span>Estimated Cost</span>
@@ -68,15 +73,17 @@ export default function BudgetCard({
           )}
         </div>
 
-        <div className="budget-item">
-          <span>Remaining</span>
-          <h3>{renderValue(safeBudget.remaining)}</h3>
-          {isConverted && (
-            <small style={{ color: "#64748b", fontSize: "0.72rem" }}>
-              Orig: {formatCurrency(safeBudget.remaining, origCurr)}
-            </small>
-          )}
-        </div>
+        {hasCap && (
+          <div className="budget-item">
+            <span>Remaining</span>
+            <h3>{renderValue(remaining)}</h3>
+            {isConverted && (
+              <small style={{ color: "#64748b", fontSize: "0.72rem" }}>
+                Orig: {formatCurrency(remaining, origCurr)}
+              </small>
+            )}
+          </div>
+        )}
 
         <div className="budget-item">
           <span>Average / Day</span>
@@ -88,10 +95,12 @@ export default function BudgetCard({
           <h3>{renderValue(safeBudget.average_per_person)}</h3>
         </div>
 
-        <div className="budget-item">
-          <span>Status</span>
-          <h3>{safeBudget.status}</h3>
-        </div>
+        {hasCap && (
+          <div className="budget-item">
+            <span>Status</span>
+            <h3>{safeBudget.status}</h3>
+          </div>
+        )}
       </div>
 
       {isConverted && (

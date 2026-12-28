@@ -1,6 +1,9 @@
 import math
 from typing import Dict, List, Optional, Any, Tuple
 
+from backend.services.planner.budget_levels import normalize_budget_level, traveler_level
+from backend.services.planner.food_words import is_food_place
+
 
 # Default dining presets if no local restaurant is found in OSM pool
 FALLBACK_CUISINES = {
@@ -35,20 +38,16 @@ def find_nearest_food_place(
     Finds the closest food establishment from the candidate pool matching
     budget tier and dietary preference.
     """
+    level = normalize_budget_level(preferred_budget_tier)
     candidates = []
 
     for p in available_places:
         name = p.get("name", "").strip()
-        cat = (p.get("category") or "").lower()
         if not name or name.lower() in excluded_names:
             continue
 
         # Check if it is a food venue
-        is_food = any(
-            k in cat or k in name.lower()
-            for k in ["food", "restaurant", "cafe", "dhaba", "dining", "bar", "bistro", "bakery", "kitchen"]
-        )
-        if not is_food:
+        if not is_food_place(p):
             continue
 
         # Calculate distance to reference attraction
@@ -77,10 +76,10 @@ def find_nearest_food_place(
         c_cat = chosen_place.get("category", "Restaurant")
         
         # Estimate cost based on budget tier
-        if preferred_budget_tier.lower() == "low":
+        if level == "Budget":
             cost = 200 if meal_type == "breakfast" else 350
             tier = "Budget Friendly ($)"
-        elif preferred_budget_tier.lower() == "high":
+        elif level == "Luxury":
             cost = 550 if meal_type == "breakfast" else 1100
             tier = "Fine Dining ($$$)"
         else:
@@ -107,8 +106,8 @@ def find_nearest_food_place(
     preset_idx = (abs(int(reference_lat * 100)) % len(FALLBACK_CUISINES[meal_type]))
     preset = FALLBACK_CUISINES[meal_type][preset_idx]
     
-    tier_label = "Budget ($)" if preferred_budget_tier.lower() == "low" else ("Fine Dining ($$$)" if preferred_budget_tier.lower() == "high" else "Moderate ($$)")
-    multiplier = 0.7 if preferred_budget_tier.lower() == "low" else (1.6 if preferred_budget_tier.lower() == "high" else 1.0)
+    tier_label = "Budget ($)" if level == "Budget" else ("Fine Dining ($$$)" if level == "Luxury" else "Moderate ($$)")
+    multiplier = 0.7 if level == "Budget" else (1.6 if level == "Luxury" else 1.0)
     
     return {
         "name": preset["name"],
@@ -137,7 +136,7 @@ def plan_day_meals_and_breaks(
     dietary_pref = None
 
     if travelers and len(travelers) > 0:
-        traveler_budget = travelers[0].get("budget", "Medium")
+        traveler_budget = traveler_level(travelers[0])
         # Check interests for food/veg
         all_interests = []
         for t in travelers:

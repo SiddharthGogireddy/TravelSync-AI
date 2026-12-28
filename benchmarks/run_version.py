@@ -20,9 +20,17 @@ from benchmarks import offline  # must come first: sets up isolation and sys.pat
 from benchmarks.checker import check_trip, lowered_tiers
 
 
-def _request(trip):
+# What the trip form sends for each budget level in the trip files.
+FORM_LEVELS = {"Budget": "Low", "Medium": "Medium", "Luxury": "High"}
+
+
+def _request(trip, form_levels=False):
     from backend.models.trip import TripRequest
-    return TripRequest(**copy.deepcopy(trip["request"]))
+    request = copy.deepcopy(trip["request"])
+    if form_levels:  # changes only what the planner is sent; the trip file and the checker keep the original
+        for traveler in request["travelers"]:
+            traveler["budget"] = FORM_LEVELS[traveler["budget"]]
+    return TripRequest(**request)
 
 
 def _strip(result):
@@ -38,6 +46,7 @@ def main():
     ap.add_argument("--trips", required=True)
     ap.add_argument("--modes", default="off,on", help="comma list of: plain (no repair module), off, on")
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--form-levels", action="store_true", help="send Low/High instead of Budget/Luxury")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     modes = args.modes.split(",")
@@ -54,7 +63,7 @@ def main():
         ctx = offline.repair_disabled() if mode == "off" else _null()
         with offline.quiet(), ctx:
             t0 = time.perf_counter()
-            res = loop.run_until_complete(itinerary.build_trip(_request(trip)))
+            res = loop.run_until_complete(itinerary.build_trip(_request(trip, args.form_levels)))
             return res, time.perf_counter() - t0
 
     rows = []

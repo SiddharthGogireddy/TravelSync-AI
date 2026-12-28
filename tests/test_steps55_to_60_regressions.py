@@ -49,8 +49,12 @@ def test_step55_route_attractions_evaluation_and_duplicates():
         ],
     }
 
+    async def places_api(lat, lon, radius=50000, limit=100):
+        return [{"xid": "f1", "name": "Hill Fort", "kinds": "historic", "rate": 3, "point": {"lat": 12.65, "lon": 77.12}}]
+
     discovered = asyncio.run(discover_route_attractions(
         route=route_obj,
+        fetch_places=places_api,
         destination_places=[],
         travel_mode="car",
         max_detour_km=40.0,
@@ -114,7 +118,7 @@ def test_step56_transport_switch_budget_and_dashboard_sync():
         "travel_mode": "car",
         "days": 3,
         "route": {"distance_km": 580.0, "duration_hours": 10.0},
-        "travelers": [{"name": "Traveler 1", "budget": 20000}],
+        "travelers": [{"name": "Traveler 1", "budget": "Medium"}],
         "budget": {
             "categories": {"hotel": 9000, "food": 4500, "transport": 5800, "activities": 3000, "emergency": 2230},
             "total_budget": 24530,
@@ -172,11 +176,9 @@ def test_step57_budget_single_source_of_truth_and_no_activity_inflation():
         travel_mode="car",
     )
     assert budget["categories"]["activities"] < 30000  # realistic activities budget
-    # Initial budget without explicit total_budget must NOT be perpetually negative/Over Budget
-    assert budget["remaining"] >= 0
-    assert budget["status"] in ["Balanced", "Under Budget", "Near Budget"]
-    assert budget["status"] != "Over Budget"
-    assert budget["total_budget"] == budget["estimated_cost"]
+    # Without a budget cap there is no total or remaining amount, only the estimate
+    assert budget["total_budget"] is None and budget["remaining"] is None
+    assert budget["status"] == "No budget cap set"
 
     # Test reallocator synchronization
     sample_trip = {

@@ -67,7 +67,7 @@ def test_switch_trip_transport():
         "destination": "Bengaluru",
         "travel_mode": "car",
         "route": {"distance_km": 570.0, "duration_hours": 9.5},
-        "travelers": [{"name": "User 1", "budget": 10000}],
+        "travelers": [{"name": "User 1", "budget": "Medium"}],
         "budget": {"categories": {"transport": 5000, "hotel": 5000, "food": 3000, "activities": 2000}, "total_cost": 15000},
         "dashboard": {"travel_mode": "car", "duration": 9.5},
     }
@@ -88,7 +88,7 @@ def test_switch_transport_api():
         "destination": "Goa",
         "travel_mode": "car",
         "route": {"distance_km": 580.0, "duration_hours": 10.0},
-        "travelers": [{"name": "Traveler A", "budget": 15000}],
+        "travelers": [{"name": "Traveler A", "budget": "Medium"}],
         "budget": {"categories": {"transport": 5000, "hotel": 8000, "food": 4000, "activities": 3000}, "total_cost": 20000},
         "dashboard": {"travel_mode": "car", "duration": 10.0},
     }

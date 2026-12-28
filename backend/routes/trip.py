@@ -24,6 +24,7 @@ from backend.services.storage.rating_store import (
     get_rating,
     save_rating,
 )
+from backend.services.storage.saved_trip_upgrade import upgrade_saved_trip
 from backend.services.storage.trip_store import (
     load_trip,
     save_trip,
@@ -160,16 +161,14 @@ def extract_comparison_metrics(trip_wrapper: dict, trip_id: str) -> dict:
         total_dist = 0.0
 
     total_budget_val = budget.get("total_budget")
-    if not isinstance(total_budget_val, (int, float)):
-        total_budget_val = 0.0
+    if not isinstance(total_budget_val, (int, float)) or total_budget_val <= 0:
+        total_budget_val = None  # the user set no cap
 
     estimated_cost_val = budget.get("estimated_cost")
     if not isinstance(estimated_cost_val, (int, float)):
         estimated_cost_val = 0.0
 
-    remaining_val = budget.get("remaining")
-    if not isinstance(remaining_val, (int, float)):
-        remaining_val = total_budget_val - estimated_cost_val
+    remaining_val = None if total_budget_val is None else total_budget_val - estimated_cost_val
 
     hotel_names = [h.get("name", "Unknown Hotel") for h in hotels if isinstance(h, dict)]
 
@@ -181,19 +180,21 @@ def extract_comparison_metrics(trip_wrapper: dict, trip_id: str) -> dict:
         "travel_mode": trip.get("travel_mode", "car"),
         "total_distance_km": round(float(total_dist), 2),
         "traveler_count": len(travelers) if isinstance(travelers, list) else 1,
-        "total_budget": round(float(total_budget_val), 2),
+        "total_budget": None if total_budget_val is None else round(float(total_budget_val), 2),
         "estimated_cost": round(float(estimated_cost_val), 2),
-        "remaining_budget": round(float(remaining_val), 2),
+        "remaining_budget": None if remaining_val is None else round(float(remaining_val), 2),
         "budget_status": budget.get("status", "N/A"),
         "hotel_count": len(hotels) if isinstance(hotels, list) else 0,
         "hotels": hotel_names[:5],
         "attractions_count": len(places) if isinstance(places, list) else 0,
-        "weather_days_available": len(weather) if isinstance(weather, list) else 0,
+        "weather_days_available": (
+            sum(1 for w in weather if w.get("status", "available") == "available") if isinstance(weather, list) else 0
+        ),
         "weather_summary": [
             {
                 "date": str(w.get("date", "N/A")),
-                "min_temp": w.get("min_temp", "N/A"),
-                "max_temp": w.get("max_temp", "N/A"),
+                "min_temp": "N/A" if w.get("min_temp") is None else w["min_temp"],
+                "max_temp": "N/A" if w.get("max_temp") is None else w["max_temp"],
             }
             for w in (weather[:int(trip.get("days", len(weather)))] if isinstance(weather, list) else [])
         ],
@@ -232,7 +233,9 @@ def build_comparison(m1: dict, m2: dict) -> dict:
         longer_distance = "equal"
 
     b1, b2 = m1["total_budget"], m2["total_budget"]
-    if b1 > b2:
+    if b1 is None or b2 is None:
+        higher_budget = None
+    elif b1 > b2:
         higher_budget = m1["trip_id"]
     elif b2 > b1:
         higher_budget = m2["trip_id"]
@@ -257,7 +260,7 @@ def build_comparison(m1: dict, m2: dict) -> dict:
         "longer_distance_trip_id": longer_distance,
         "distance_difference_km": round(abs(dist1 - dist2), 2),
         "higher_budget_trip_id": higher_budget,
-        "budget_difference": round(abs(b1 - b2), 2),
+        "budget_difference": None if b1 is None or b2 is None else round(abs(b1 - b2), 2),
         "more_attractions_trip_id": more_attractions,
         "attractions_difference": abs(a1 - a2),
     }
@@ -451,7 +454,7 @@ def compute_trip_insights(trip_wrapper: dict, trip_id: str) -> dict:
     )
 
     budget_util_pct = (
-        round((total_cost / total_budget) * 100, 1) if total_budget > 0 else 0.0
+        round((total_cost / total_budget) * 100, 1) if total_budget > 0 else None
     )
     hotel_count = len(hotels)
 
@@ -467,7 +470,7 @@ def compute_trip_insights(trip_wrapper: dict, trip_id: str) -> dict:
         "hotel_count": hotel_count,
         "total_attractions": total_attractions,
         "days": days,
-        "planned_budget": total_budget,
+        "planned_budget": total_budget or None,
     }
 
     # Deterministic observations based on actual data
@@ -656,6 +659,11 @@ def import_trip(
             detail="Invalid trip data: 'travelers' must be a list",
         )
 
+    upgrade_saved_trip(payload)
+    if trip_obj.get("budget_level_error"):
+        raise HTTPException(status_code=400, detail=f"Invalid trip data: {trip_obj['budget_level_error']}")
+    travelers, day_schedule = trip_obj.get("travelers", []), trip_obj.get("day_schedule", {})
+
     # 3. Clean and sanitize core trip dictionary
     clean_trip = dict(trip_obj)
     clean_trip["source"] = source.strip()
@@ -674,9 +682,9 @@ def import_trip(
     budget = trip_obj.get("budget")
     if not isinstance(budget, dict):
         budget = {
-            "total_budget": 0,
+            "total_budget": None,
             "estimated_cost": 0,
-            "remaining": 0,
+            "remaining": None,
             "status": "Unknown",
             "categories": {},
         }
@@ -831,17 +839,17 @@ def get_trip(
     # Ensure budget is an object
     if not isinstance(trip_obj.get("budget"), dict):
         trip_obj["budget"] = {
-            "total_budget": 0,
+            "total_budget": None,
             "estimated_cost": 0,
-            "remaining": 0,
+            "remaining": None,
             "status": "N/A",
             "categories": {},
         }
     else:
         b = trip_obj["budget"]
-        b.setdefault("total_budget", 0)
+        b.setdefault("total_budget", None)
         b.setdefault("estimated_cost", 0)
-        b.setdefault("remaining", 0)
+        b.setdefault("remaining", None)
         b.setdefault("status", "N/A")
         if not isinstance(b.get("categories"), dict):
             b["categories"] = {}
@@ -851,7 +859,7 @@ def get_trip(
         total_acts = sum(len(v) for v in sched.values()) if isinstance(sched, dict) else len(trip_obj.get("places", []))
         num_days = max(1, trip_obj.get("days", 1) or 1)
         raw_b = trip_obj.get("budget", {}) if isinstance(trip_obj.get("budget"), dict) else {}
-        b_val = raw_b.get("total", raw_b.get("total_budget", 0))
+        b_val = raw_b.get("total", raw_b.get("total_budget"))
         est_val = raw_b.get("estimated_cost", 0)
         rem_val = raw_b.get("remaining", b_val)
         b_status = raw_b.get("status", "Within Budget")

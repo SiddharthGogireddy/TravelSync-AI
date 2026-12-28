@@ -137,7 +137,7 @@ export default function TripInsightsCard({ tripId }: Props) {
             ₹{metrics.total_trip_cost.toLocaleString()}
           </div>
           <div style={{ fontSize: "12px", color: "#9ca3af", marginTop: "2px" }}>
-            Planned: ₹{metrics.planned_budget.toLocaleString()}
+            {metrics.planned_budget ? `Budget cap: ₹${metrics.planned_budget.toLocaleString()}` : "No budget cap set"}
           </div>
         </div>
 
@@ -181,6 +181,7 @@ export default function TripInsightsCard({ tripId }: Props) {
           </div>
         </div>
 
+        {metrics.budget_utilization_pct != null && (
         <div
           style={{
             background: "white",
@@ -222,6 +223,7 @@ export default function TripInsightsCard({ tripId }: Props) {
             />
           </div>
         </div>
+        )}
 
         <div
           style={{

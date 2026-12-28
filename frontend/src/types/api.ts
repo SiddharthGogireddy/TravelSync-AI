@@ -18,9 +18,9 @@ export interface Dashboard {
     distance: number;
     duration: number;
 
-    budget: number;
+    budget: number | null;
     estimated_cost: number;
-    remaining: number;
+    remaining: number | null;
     budget_status: string;
 
     hotel_cost: number;
@@ -61,9 +61,11 @@ export interface Location {
 
 export interface Weather {
     date: string;
-    max_temp: number;
-    min_temp: number;
-    weather_code?: number;
+    max_temp: number | null;
+    min_temp: number | null;
+    weather_code?: number | null;
+    status?: string;
+    condition?: string;
     description?: string;
 }
 
@@ -80,6 +82,7 @@ export interface Place {
     distance_km: number;
     lat: number;
     lon: number;
+    is_route_stop?: boolean;
     score?: number;
     reference_point?: string;
     matched_travelers?: string[];

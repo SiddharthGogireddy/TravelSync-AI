@@ -85,12 +85,14 @@ export default function Dashboard({ dashboard }: Props) {
         </strong>
     </div>
 
-    <div className="dashboard-item">
-        <span>Total Budget</span>
-        <strong>
-           ₹{(dashboard.budget ?? 0).toLocaleString()}
-        </strong>
-    </div>
+    {!!dashboard.budget && (
+        <div className="dashboard-item">
+            <span>Total Budget</span>
+            <strong>
+                ₹{dashboard.budget.toLocaleString()}
+            </strong>
+        </div>
+    )}
 
     <div className="dashboard-item">
         <span>Estimated Cost</span>

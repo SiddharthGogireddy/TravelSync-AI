@@ -9,6 +9,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 
+from backend.services.storage.saved_trip_upgrade import upgrade_saved_trip
+
 logger = logging.getLogger(__name__)
 
 # Concurrency lock to guard file reads, mutations, and atomic writes
@@ -154,6 +156,13 @@ def _write_trips(trips: list) -> bool:
 # Unified Repository Interface (SQLite with JSON fallback)
 # ==============================================================================
 
+def _upgrade_record(record):
+    """Applies upgrade_saved_trip to a stored record. The stored copy itself is not changed."""
+    if isinstance(record, dict) and isinstance(record.get("data"), dict):
+        upgrade_saved_trip(record["data"])
+    return record
+
+
 def save_trip(trip_data, owner_id=None):
     backend = get_storage_backend()
     if backend == "sqlite":
@@ -166,8 +175,8 @@ def load_trip(trip_id):
         return None
     backend = get_storage_backend()
     if backend == "sqlite":
-        return _sqlite_load_trip(trip_id)
-    return _json_load_trip(trip_id)
+        return upgrade_saved_trip(_sqlite_load_trip(trip_id))
+    return upgrade_saved_trip(_json_load_trip(trip_id))
 
 
 def load_trip_record(trip_id):
@@ -175,8 +184,8 @@ def load_trip_record(trip_id):
         return None
     backend = get_storage_backend()
     if backend == "sqlite":
-        return _sqlite_load_trip_record(trip_id)
-    return _json_load_trip_record(trip_id)
+        return _upgrade_record(_sqlite_load_trip_record(trip_id))
+    return _upgrade_record(_json_load_trip_record(trip_id))
 
 
 def update_saved_trip(trip_id, trip_data):
@@ -200,8 +209,8 @@ def update_trip_sharing(trip_id: str, owner_id=None, members=None, invitations=N
 def load_all_trips(user_id=None):
     backend = get_storage_backend()
     if backend == "sqlite":
-        return _sqlite_load_all_trips(user_id)
-    return _json_load_all_trips(user_id)
+        return [_upgrade_record(t) for t in _sqlite_load_all_trips(user_id)]
+    return [_upgrade_record(t) for t in _json_load_all_trips(user_id)]
 
 
 # ==============================================================================

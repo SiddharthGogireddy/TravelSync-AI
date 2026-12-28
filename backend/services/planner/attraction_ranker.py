@@ -1,3 +1,5 @@
+from backend.services.planner.food_words import category_matches
+
 INTEREST_MAP = {
     "Beaches": ["Beach", "Coast", "Beaches", "Seaside", "Shore", "Water Sports", "Resort"],
     "Food": ["Restaurant", "Cafe", "Market", "Foods", "Food", "Fast Food", "Dining", "Bakery", "Pub", "Bar"],
@@ -29,7 +31,6 @@ def rank_places(places, travelers):
         matched_traveler_preferences = []
 
         category = place.get("category", "")
-        category_lower = category.lower()
 
         for traveler in travelers:
             traveler_name = traveler.get("name", "Traveler")
@@ -39,11 +40,7 @@ def rank_places(places, travelers):
             for interest in traveler.get("interests", []):
                 mapped_categories = _get_mapped_categories(interest)
 
-                # Match if category equals or contains any mapped tag, or vice versa
-                is_match = any(
-                    cat.lower() == category_lower or cat.lower() in category_lower or category_lower in cat.lower()
-                    for cat in mapped_categories
-                )
+                is_match = category_matches(category, mapped_categories)
 
                 if is_match:
                     score += 5

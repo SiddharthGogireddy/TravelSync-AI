@@ -21,6 +21,8 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from backend.services.planner.opening_hours_scheduler import TYPICAL_HOURS_NOTE
+
 # ----------------------------------------------------------------------
 # Register Unicode fonts (with graceful fallbacks)
 # ----------------------------------------------------------------------
@@ -352,19 +354,12 @@ def generate_pdf(trip: dict) -> str:
     b_est = budget.get("estimated_cost") if budget.get("estimated_cost") is not None else budget.get("estimated")
     avg_per_person = budget.get("average_per_person")
 
-    if isinstance(b_tot, (int, float)):
-        b_tot_str = f"Rs. {b_tot:,.0f}"
-        if isinstance(avg_per_person, (int, float)) and avg_per_person > 0:
-            avg_traveler_str = f"Rs. {avg_per_person:,.0f}"
-        elif travelers_cnt > 0:
-            avg_traveler_str = f"Rs. {(b_tot / travelers_cnt):,.0f}"
-        else:
-            avg_traveler_str = "N/A"
-    elif b_tot:
-        b_tot_str = str(b_tot)
-        avg_traveler_str = "N/A"
+    b_tot_str = f"Rs. {b_tot:,.0f}" if isinstance(b_tot, (int, float)) else str(b_tot or "")
+    if isinstance(avg_per_person, (int, float)) and avg_per_person > 0:
+        avg_traveler_str = f"Rs. {avg_per_person:,.0f}"
+    elif isinstance(b_est, (int, float)) and travelers_cnt > 0:
+        avg_traveler_str = f"Rs. {(b_est / travelers_cnt):,.0f}"
     else:
-        b_tot_str = "Flexible"
         avg_traveler_str = "N/A"
 
     if isinstance(b_est, (int, float)):
@@ -374,7 +369,7 @@ def generate_pdf(trip: dict) -> str:
     else:
         b_est_str = "Standard"
 
-    status_note = f"Status: {budget.get('status')}" if budget.get("status") else "Projected expenditure"
+    status_note = f"Status: {budget.get('status')}" if b_tot and budget.get("status") else "Projected expenditure"
     avg_note = f"Per person allocation ({travelers_cnt})" if avg_traveler_str != "N/A" else "Individual breakdown N/A"
 
     budget_snap_data = [
@@ -382,7 +377,7 @@ def generate_pdf(trip: dict) -> str:
             Paragraph(
                 f"<font size=7.5 color='#4338CA'><b>TOTAL TRIP BUDGET</b></font><br/>"
                 f"<font size=12 color='#1E1B4B'><b>{b_tot_str}</b></font><br/>"
-                f"<font size=7.2 color='#6366F1'>Allocated overall budget</font>",
+                f"<font size=7.2 color='#6366F1'>Your budget cap</font>",
                 cover_cell_label,
             ),
             Paragraph(
@@ -399,7 +394,9 @@ def generate_pdf(trip: dict) -> str:
             ),
         ]
     ]
-    budget_snap_table = Table(budget_snap_data, colWidths=[163, 163, 164])
+    if not b_tot:  # no budget cap set: only show the estimate
+        budget_snap_data[0].pop(0)
+    budget_snap_table = Table(budget_snap_data, colWidths=[490 / len(budget_snap_data[0])] * len(budget_snap_data[0]))
     budget_snap_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EEF2FF")),
         ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#C7D2FE")),
@@ -556,7 +553,7 @@ def generate_pdf(trip: dict) -> str:
         elements.append(Paragraph("Budget Summary", h2_style))
         elements.append(Spacer(1, 4))
 
-        b_tot = budget.get("total_budget") if budget.get("total_budget") is not None else budget.get("total", "N/A")
+        b_tot = budget.get("total_budget") if budget.get("total_budget") is not None else budget.get("total")
         b_est = budget.get("estimated_cost") if budget.get("estimated_cost") is not None else budget.get("estimated", "N/A")
         b_rem = budget.get("remaining", "N/A")
         tot_str = f"Rs. {b_tot:,}" if isinstance(b_tot, (int, float)) else f"Rs. {b_tot}"
@@ -570,6 +567,8 @@ def generate_pdf(trip: dict) -> str:
             [Paragraph("Remaining", table_cell_style), Paragraph(rem_str, table_cell_style)],
             [Paragraph("Status", table_cell_style), Paragraph(str(budget.get("status", "N/A")), table_cell_style)],
         ]
+        if not b_tot:  # no budget cap set: only show the estimate
+            budget_data = [budget_data[0], budget_data[2]]
         b_table = Table(budget_data, colWidths=[160, 290])
         b_table.setStyle(
             TableStyle(
@@ -643,7 +642,7 @@ def generate_pdf(trip: dict) -> str:
             elements.append(Spacer(1, 8))
 
         traveler_count = len(trip.get("travelers", []))
-        if traveler_count > 0 and isinstance(budget.get("total_budget"), (int, float)):
+        if traveler_count > 0 and budget.get("total_budget") and isinstance(budget["total_budget"], (int, float)):
             per_traveler = budget["total_budget"] / traveler_count
             elements.append(
                 Paragraph(
@@ -746,6 +745,8 @@ def generate_pdf(trip: dict) -> str:
         days_limit = int(trip.get("days", len(weather_list)))
         for dw in weather_list[:days_limit]:
             d_label = str(dw.get("date") or dw.get("day") or "N/A")
+            if dw.get("destination"):
+                d_label += f" ({dw['destination'].split(',')[0].strip()})"
             min_t = dw.get("min_temp")
             max_t = dw.get("max_temp")
             temp_c = dw.get("temp_c") if dw.get("temp_c") is not None else dw.get("temp")
@@ -755,7 +756,7 @@ def generate_pdf(trip: dict) -> str:
                 t_str = f"{temp_c}°C"
             else:
                 t_str = "N/A"
-            cond = str(dw.get("condition") or dw.get("weather_code") or "Pleasant")
+            cond = str(dw.get("condition") or "N/A")
             weather_data.append([
                 Paragraph(d_label, table_cell_style),
                 Paragraph(t_str, table_cell_style),
@@ -847,6 +848,10 @@ def generate_pdf(trip: dict) -> str:
             else:
                 p_text += "<br/><font size='8' color='#94A3B8'>Explanation unavailable.</font>"
 
+            hours = place.get("opening_hours")
+            if isinstance(hours, dict) and hours.get("display"):
+                p_text += f"<br/><font size='8' color='#64748B'>&bull; {TYPICAL_HOURS_NOTE}: {hours['display']}</font>"
+
             if idx == 0:
                 p_text += "<br/><font size='8' color='#64748B'>&bull; First stop of the day</font>"
             elif place.get("travel_from_previous_km") is not None and place.get("travel_from_previous_km") > 0:
@@ -911,7 +916,9 @@ def generate_pdf(trip: dict) -> str:
     if numeric_traveler_budgets:
         traveler_budget_text = f"Rs. {sum(numeric_traveler_budgets):,.2f}"
     else:
-        traveler_budget_text = f"Allocated from trip total ({tot_str})" if budget else "Not specified"
+        traveler_budget_text = (
+            f"Allocated from trip total ({tot_str})" if budget and budget.get("total_budget") else "No budget cap set"
+        )
 
     elements.append(
         KeepTogether(

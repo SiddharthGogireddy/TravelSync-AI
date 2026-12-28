@@ -2,6 +2,8 @@ import copy
 import math
 from typing import Dict, List, Optional, Any, Tuple
 
+from backend.services.planner.food_words import has_word, is_food_place
+
 
 # Speed in km/h for urban/inter-attraction travel
 SPEED_MAP = {
@@ -12,6 +14,14 @@ SPEED_MAP = {
     "walking": 4.5,
     "bicycle": 15.0,
 }
+
+
+# Hours are guessed from the type of place, not looked up, so they must never be shown as facts.
+TYPICAL_HOURS_NOTE = "Typical hours, please check"
+FITS_STATUS = "Fits typical hours"
+REPLACED_STATUS = "Fits typical hours (Replanned)"
+CLOSED_STATUS = "Closed by then, going by typical hours"
+SHORTENED_STATUS = "Shortened to fit typical hours"
 
 
 def time_to_minutes(time_str: str) -> int:
@@ -41,7 +51,7 @@ def resolve_place_opening_hours(place: Dict[str, Any]) -> Dict[str, Any]:
     if place.get("opening_hours") and isinstance(place["opening_hours"], dict):
         oh = place["opening_hours"]
         if "opens_minute" in oh and "closes_minute" in oh:
-            return oh
+            return {"is_typical": True, "note": TYPICAL_HOURS_NOTE, **oh}
 
     category = (place.get("category") or "").lower()
     name = (place.get("name") or "").lower()
@@ -72,7 +82,7 @@ def resolve_place_opening_hours(place: Dict[str, Any]) -> Dict[str, Any]:
         closes = "21:00"
         duration = 90
         closed_days = []
-    elif any(k in category or k in name for k in ["food", "restaurant", "cafe", "dhaba", "dining", "bar"]):
+    elif is_food_place(place):
         opens = "11:30"
         closes = "23:00"
         duration = 60
@@ -82,7 +92,7 @@ def resolve_place_opening_hours(place: Dict[str, Any]) -> Dict[str, Any]:
         closes = "21:30"
         duration = 90
         closed_days = []
-    elif any(k in category or k in name for k in ["nightlife", "pub", "club"]):
+    elif has_word(place, ["nightlife", "pub", "club", "nightclub"]):
         opens = "19:00"
         closes = "02:00"
         duration = 120
@@ -107,6 +117,8 @@ def resolve_place_opening_hours(place: Dict[str, Any]) -> Dict[str, Any]:
         "display": f"{minutes_to_time_str(opens_min)} - {minutes_to_time_str(closes_min)}",
         "visit_duration_minutes": duration,
         "closed_days": closed_days,
+        "is_typical": True,
+        "note": TYPICAL_HOURS_NOTE,
     }
 
 
@@ -170,7 +182,7 @@ def schedule_day_opening_hours(
             place["departure_time"] = minutes_to_time_str(visit_end)
             place["time_window"] = f"{minutes_to_time_str(visit_start)} - {minutes_to_time_str(visit_end)}"
             place["is_open_on_arrival"] = True
-            place["timing_status"] = "Open & Scheduled"
+            place["timing_status"] = FITS_STATUS
             scheduled_results.append(place)
             current_minute = visit_end
         else:
@@ -187,7 +199,7 @@ def schedule_day_opening_hours(
                     candidates_pool.append(place)
                     found_swap = True
                     replan_notes.append(
-                        f"Reordered '{other.get('name')}' ahead of '{place.get('name')}' to respect open hours."
+                        f"Reordered '{other.get('name')}' ahead of '{place.get('name')}' to fit typical opening hours."
                     )
                     break
 
@@ -209,13 +221,13 @@ def schedule_day_opening_hours(
                     alt_place["departure_time"] = minutes_to_time_str(visit_start + alt_dur)
                     alt_place["time_window"] = f"{minutes_to_time_str(visit_start)} - {minutes_to_time_str(visit_start + alt_dur)}"
                     alt_place["is_open_on_arrival"] = True
-                    alt_place["timing_status"] = "Open & Scheduled (Replanned)"
+                    alt_place["timing_status"] = REPLACED_STATUS
                     scheduled_results.append(alt_place)
                     current_minute = visit_start + alt_dur
                     unused_alternatives.pop(alt_idx)
                     replacement_found = True
                     replan_notes.append(
-                        f"Replanned: Replaced '{place.get('name')}' with '{alt_place.get('name')}' as the original would be closed."
+                        f"Replanned: Replaced '{place.get('name')}' with '{alt_place.get('name')}' as the original would be closed, going by typical hours."
                     )
                     break
 
@@ -227,11 +239,11 @@ def schedule_day_opening_hours(
                     place["departure_time"] = minutes_to_time_str(visit_start)
                     place["time_window"] = f"{minutes_to_time_str(visit_start)} (closed)"
                     place["is_open_on_arrival"] = False
-                    place["timing_status"] = "Closed on Arrival / Cannot Visit"
+                    place["timing_status"] = CLOSED_STATUS
                     scheduled_results.append(place)
                     current_minute = visit_start
                     replan_notes.append(
-                        f"'{place.get('name')}' closes at {minutes_to_time_str(oh['closes_minute'])}, before the "
+                        f"'{place.get('name')}' typically closes at {minutes_to_time_str(oh['closes_minute'])}, before the "
                         f"earliest arrival ({minutes_to_time_str(visit_start)}); it can't be visited on this day."
                     )
                 else:
@@ -241,11 +253,11 @@ def schedule_day_opening_hours(
                     place["departure_time"] = minutes_to_time_str(adjusted_end)
                     place["time_window"] = f"{minutes_to_time_str(visit_start)} - {minutes_to_time_str(adjusted_end)}"
                     place["is_open_on_arrival"] = False
-                    place["timing_status"] = "Limited Hours / Adjusted"
+                    place["timing_status"] = SHORTENED_STATUS
                     scheduled_results.append(place)
                     current_minute = adjusted_end
                     replan_notes.append(
-                        f"Adjusted visit window for '{place.get('name')}' to end at closing time ({minutes_to_time_str(oh['closes_minute'])})."
+                        f"Adjusted visit window for '{place.get('name')}' to end at its typical closing time ({minutes_to_time_str(oh['closes_minute'])})."
                     )
 
     from backend.services.planner.distance import haversine

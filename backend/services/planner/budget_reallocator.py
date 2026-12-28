@@ -1,5 +1,7 @@
 from typing import Dict, List, Optional, Any, Tuple
 
+from backend.services.planner.budget_tracker import apply_budget_cap
+
 
 STRATEGY_TARGET_WEIGHTS = {
     "conservative": {
@@ -48,7 +50,7 @@ def analyze_budget_reallocations(
     target_weights = {k: v for k, v in strategy_info.items() if isinstance(v, float)}
 
     categories = budget.get("categories", {})
-    total_budget = budget.get("total_budget", 0)
+    total_budget = budget.get("total_budget") or 0  # 0: the user set no cap
     estimated_cost = budget.get("estimated_cost", 0)
 
     # Base budget to rebalance against
@@ -174,11 +176,8 @@ def apply_budget_reallocation(
     current_budget = copy.deepcopy(trip_data.get("budget", {}))
     realloc_analysis = analyze_budget_reallocations(current_budget, strategy=strategy)
 
-    total_budget = (
-        current_budget.get("total_budget")
-        or realloc_analysis.get("base_budget_amount")
-        or current_budget.get("estimated_cost", 20000)
-    )
+    cap = current_budget.get("total_budget")
+    base_amount = cap or realloc_analysis["base_budget_amount"]
 
     new_categories: Dict[str, int] = {}
     if custom_categories and isinstance(custom_categories, dict):
@@ -191,7 +190,7 @@ def apply_budget_reallocation(
         if "emergency" in custom_categories and isinstance(custom_categories["emergency"], (int, float)):
             new_categories["emergency"] = round(custom_categories["emergency"])
         else:
-            new_categories["emergency"] = max(0, total_budget - sum(new_categories.values()))
+            new_categories["emergency"] = max(0, base_amount - sum(new_categories.values()))
     else:
         for k in ["hotel", "food", "transport", "activities", "emergency"]:
             new_categories[k] = realloc_analysis["categories"][k]["proposed_amount"]
@@ -202,15 +201,6 @@ def apply_budget_reallocation(
     )
     new_estimated_total = new_operational_total
 
-    remaining = total_budget - new_estimated_total
-
-    if remaining > total_budget * 0.15:
-        new_status = "Under Budget"
-    elif remaining >= 0:
-        new_status = "Near Budget"
-    else:
-        new_status = "Over Budget"
-
     category_total = max(1, sum(new_categories.values()))
     new_percentages = {
         k: round(v / category_total * 100)
@@ -219,18 +209,14 @@ def apply_budget_reallocation(
 
     current_budget["categories"] = new_categories
     current_budget["category_percentage"] = new_percentages
-    current_budget["total_budget"] = total_budget
     current_budget["estimated_cost"] = new_estimated_total
-    current_budget["remaining"] = remaining
-    current_budget["status"] = new_status
+    apply_budget_cap(current_budget, cap)
+    remaining, new_status = current_budget["remaining"], current_budget["status"]
 
     days_cnt = max(1, int(trip_data.get("days") or 1))
     trav_cnt = max(1, len(trip_data.get("travelers", [])) if trip_data.get("travelers") else 1)
     current_budget["average_per_day"] = round(new_estimated_total / days_cnt)
     current_budget["average_per_person"] = round(new_estimated_total / trav_cnt)
-    current_budget["budget_utilization_pct"] = (
-        round((new_estimated_total / total_budget) * 100, 1) if total_budget > 0 else 100.0
-    )
 
     if "per_person" in current_budget and isinstance(current_budget["per_person"], list):
         for p in current_budget["per_person"]:
@@ -256,7 +242,8 @@ def apply_budget_reallocation(
         "new_status": new_status,
         "summary": (
             f"Smart budget reallocation successfully applied ({strategy_info['label']}). "
-            f"Estimated Cost: INR {new_estimated_total} (Remaining Reserve: INR {remaining})."
+            f"Estimated Cost: INR {new_estimated_total}"
+            + (f" (Remaining Reserve: INR {remaining})." if cap else ".")
         ),
     }
 

@@ -13,7 +13,6 @@ from backend.services.planner.attraction_ranker import rank_places
 from backend.services.planner.preference_matcher import match_preferences
 from backend.services.planner.mandatory_scheduler import schedule_mandatory_visits
 from backend.services.planner.travel_mode import get_mode_rules
-from backend.services.planner.route_attractions import get_route_attractions
 from backend.services.planner.budget_engine import get_budget_rules
 from backend.services.planner.day_planner import plan_days
 from backend.services.planner.trip_optimizer import optimize_trip
@@ -29,9 +28,7 @@ from backend.services.planner.traveler_conflicts import (
     get_shared_interests,
     get_interest_priority,
 )
-from backend.services.planner.weather_planner import (
-    adjust_schedule_for_weather,
-)
+from backend.services.planner.trip_forecast import forecast_by_date, weather_for_trip_days
 
 from backend.services.storage.trip_store import save_trip
 
@@ -146,19 +143,12 @@ async def build_trip(request, owner_id=None):
         float(destination_location["lon"]),
     )
 
-    weather_summary = []
-
-    daily = weather["daily"]
-
-    for i in range(len(daily["time"])):
-        weather_summary.append(
-            {
-                "date": daily["time"][i],
-                "max_temp": daily["temperature_2m_max"][i],
-                "min_temp": daily["temperature_2m_min"][i],
-                "weather_code": daily["weathercode"][i],
-            }
-        )
+    # One entry per trip day, with the forecast for that day's real date
+    weather_summary = weather_for_trip_days(
+        forecast_by_date(weather),
+        getattr(request, "start_date", None),
+        list(range(1, days + 1)),
+    )
 
     best_time = suggest_best_days(weather_summary)
 
@@ -351,20 +341,11 @@ async def build_trip(request, owner_id=None):
         cleaned_places.append(place)
 
     matched_places = cleaned_places
-    print("Unique places before route attractions:", len(matched_places))
-    # Real destination places only (route stops are synthetic) for constraint repair.
-    destination_candidates = list(matched_places)
-    matched_places = await get_route_attractions(
-        route,
-        matched_places,
-        travel_mode,
-    )
     for place in matched_places:
         time_suggestion = suggest_best_time(place)
 
         place["best_time"] = time_suggestion["best_time"]
         place["best_time_reason"] = time_suggestion["reason"]
-    print("Route attractions after:", len(matched_places))
 
     print(
         "First 5 places:",
@@ -423,6 +404,7 @@ async def build_trip(request, owner_id=None):
             scheduled_activity_count=sum(
                 len(day_places) for day_places in schedule.values()
             ),
+            total_budget=constraints_dict.get("max_budget"),
         )
 
     # Repair constraint violations before the budget, meals, dashboard and other
@@ -432,7 +414,7 @@ async def build_trip(request, owner_id=None):
         day_schedule,
         constraints_dict,
         mandatory_visits=[visit.dict() for visit in mandatory_visits],
-        candidates=destination_candidates,
+        candidates=matched_places,
         travelers=traveler_profiles,
         travel_mode=travel_mode,
         weather=weather_summary,
@@ -510,6 +492,8 @@ async def build_trip(request, owner_id=None):
         destination_places=matched_places,
         travel_mode=travel_mode,
         day_schedule=day_schedule,
+        fetch_places=get_places,
+        locations_to_avoid=get_avoid_keywords(constraints_dict),
     )
 
     from backend.services.planner.transport_recommendation_engine import generate_transport_recommendations

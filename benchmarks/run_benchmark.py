@@ -30,6 +30,8 @@ RUNS = 5
 ORIGINAL = "43e881d"       # last planner without constraint repair
 FIRST_REPAIR = "bc2c0be"   # constraint repair, before the six fixes
 FIRST_RESULTS = "56183e1"  # commit holding the first benchmark results
+FIRST_FIXES = "d9c97d0"    # first round of six fixes
+PREVIOUS_RESULTS = "8ee15fb"  # results published before the second round of six fixes
 
 SETS = {
     "holdout": {"trips": HERE / "trips_holdout.json", "fixtures": HERE / "fixtures" / "cities_holdout.json"},
@@ -40,6 +42,7 @@ VERSIONS = [
     ("original", f"Original planner ({ORIGINAL})", ORIGINAL, ["plain"], ["holdout", "dev"]),
     ("first", f"First repair ({FIRST_REPAIR}), before fixes", FIRST_REPAIR, ["off", "on"], ["dev"]),
     ("fixed", "Fixed planner (working tree)", None, ["off", "on"], ["holdout", "dev"]),
+    ("form", "Fixed planner, Low/High instead of Budget/Luxury", None, ["off", "on"], ["holdout", "dev"]),
 ]
 COLUMNS = [  # (column key, label, version, mode)
     ("original", f"Original ({ORIGINAL})", "original", "plain"),
@@ -95,7 +98,8 @@ def main():
                            PYTHONHASHSEED="0")  # same set iteration order in every process
                 print(f"Running {label} on the {s} set ...", file=sys.stderr)
                 subprocess.run([sys.executable, "-m", "benchmarks.run_version", "--trips", str(SETS[s]["trips"]),
-                                "--modes", ",".join(modes), "--runs", str(args.runs), "--out", str(out)],
+                                "--modes", ",".join(modes), "--runs", str(args.runs), "--out", str(out),
+                                *(["--form-levels"] if key == "form" else [])],
                                cwd=REPO, env=env, check=True, stderr=subprocess.DEVNULL)
                 results[s][key] = json.loads(out.read_text(encoding="utf-8"))["rows"]
     finally:
@@ -113,15 +117,19 @@ def main():
     except Exception as e:
         first_md = f"(could not read {FIRST_RESULTS}:benchmarks/results.md: {e})"
 
+    previous = json.loads(git("show", f"{PREVIOUS_RESULTS}:benchmarks/results.json"))["sets"]
+
     slim = {s: {k: [{**r, **{m: {kk: vv for kk, vv in r[m].items() if kk != "fingerprint"}
                              for m in ("plain", "off", "on") if m in r}} for r in rows]
                 for k, rows in v.items()} for s, v in results.items()}
     (HERE / "results.json").write_text(json.dumps({"meta": meta, "sets": slim}, indent=1, default=str), encoding="utf-8")
-    md = render(results, meta, first_md)
+    md = render(results, meta, first_md, previous)
     (HERE / "results.md").write_text(md, encoding="utf-8")
     for s in SETS:
         print(f"[{s}] " + "; ".join(f"{lab}: {sum(1 for r in col_rows(results[s], c) if r['outcome'] == 'pass')}/50 pass"
                                      for c, lab, *_ in COLUMNS))
+        same, total, diffs = compare_levels(results[s])
+        print(f"[{s}] Low/High vs Budget/Luxury: {same}/{total} plans identical" + (f"; different: {diffs}" if diffs else ""))
 
 
 # ---------------------------------------------------------------- rendering
@@ -135,6 +143,14 @@ def summary(cells):
     c = Counter(x["outcome"] for x in cells)
     tier = sum(1 for x in cells if x["outcome"] == "pass" and x.get("lowered_tiers"))
     return {"pass": c["pass"], "tier": tier, "no_tier": c["pass"] - tier, "unverified": c["unverified"], "fail": c["fail"]}
+
+
+def compare_levels(res):
+    """Compares every plan made from Low/High with the one made from Budget/Luxury (whole saved trip)."""
+    diffs = [f"{a['id']} ({mode})" for a, b in zip(res["fixed"], res["form"]) for mode in ("off", "on")
+             if (a[mode]["outcome"], a[mode]["fingerprint"]) != (b[mode]["outcome"], b[mode]["fingerprint"])]
+    total = 2 * len(res["fixed"])
+    return total - len(diffs), total, diffs
 
 
 def _stops(fingerprint):
@@ -214,7 +230,8 @@ def render_set(w, res, set_key, n_label):
     w("\n".join(f"  - {i}: {t}" for i, t in lowered) if lowered else "  - none")
     w("")
 
-    w(f"#### Stops outside opening hours ({n_label})\n")
+    w(f"#### Stops outside typical opening hours ({n_label})\n")
+    w("The planner guesses opening hours from the type of place, so this checks the plan against those guesses.\n")
     w("| | " + " | ".join(lab for _, lab, _ in cols) + " |")
     w("|---|" + "---|" * len(cols))
     w("| Stops outside opening hours | " + " | ".join(str(sum(len(x["opening_hours_violations"]) for x in cc)) for _, _, cc in cols) + " |")
@@ -245,7 +262,7 @@ def render_set(w, res, set_key, n_label):
     w(f"Impossible trips that passed with repair on: {', '.join(surprises) if surprises else 'none'}.\n")
 
 
-def render(results, meta, first_md):
+def render(results, meta, first_md, previous):
     L = []
     w = L.append
     hold, dev = results["holdout"], results["dev"]
@@ -255,11 +272,11 @@ def render(results, meta, first_md):
       "the city centre coordinates are real. These numbers describe the planner's behaviour on this data, not on "
       "real-world trips.\n")
     w("Rerun from the repo root (needs git, to extract the older versions):\n\n```\npython -m benchmarks.run_benchmark\n```\n")
-    w(f"Run on commit `{meta['commit']}`{' with uncommitted changes (the six fixes)' if meta['dirty'] else ''} · "
+    w(f"Run on commit `{meta['commit']}`{' with uncommitted changes (the second round of fixes)' if meta['dirty'] else ''} · "
       f"Python {meta['python']} · {meta['runs']} runs per trip and version.\n")
     w("Versions compared, each run in its own process from its own copy of `backend/`:\n")
     w(f"- **Original ({ORIGINAL})**: the planner before constraint repair existed.")
-    w("- **Fixed, repair off**: the current planner (with the six fixes) with the repair step replaced by a "
+    w("- **Fixed, repair off**: the current planner (with both rounds of fixes) with the repair step replaced by a "
       "pass-through that does what `build_trip` did before the repair (calculate the budget, then evaluate the "
       "constraints, on the unchanged plan).")
     w("- **Fixed, repair on**: the current planner as it ships.\n")
@@ -269,12 +286,39 @@ def render(results, meta, first_md):
       "independent checker in `benchmarks/checker.py`, which does not read `repair_log`.\n")
     w("`backend/data` was fingerprinted before and after every run: unchanged.\n")
 
+    w("## Second round of fixes: what changed since the last results\n")
+    w("The planner was changed after the last published results: route stops are real places only, budget levels are "
+      "converted when the request arrives, the user's budget cap is shown as the total, weather is matched to the trip "
+      "dates, food words match whole words, and opening hours are labelled as typical. Both sets were rerun with the "
+      "same trips, labels and fixtures. "
+      f"The old numbers are from commit `{PREVIOUS_RESULTS}`.\n")
+    w("| Set | Version | Before | Now | Trips whose result changed |")
+    w("|---|---|---|---|---|")
+    for set_key, name in (("holdout", "Holdout"), ("dev", "Development")):
+        for mode in ("off", "on"):
+            old = {r["id"]: r[mode]["outcome"] for r in previous[set_key]["fixed"]}
+            new = {r["id"]: r[mode]["outcome"] for r in results[set_key]["fixed"]}
+            changed = [f"{i} ({old[i]} → {new[i]})" for i in new if old[i] != new[i]]
+            w(f"| {name} | Repair {mode} | {pct(sum(o == 'pass' for o in old.values()), len(old))} | "
+              f"{pct(sum(o == 'pass' for o in new.values()), len(new))} | {', '.join(changed) or 'none'} |")
+    w("")
+    w("### Low / Medium / High gives the same results as Budget / Medium / Luxury\n")
+    w("The trip form sends Low, Medium and High, while the trip files say Budget, Medium and Luxury. Both sets were run "
+      "again with Low and High sent to the planner (converted in memory; the trip files are unchanged). Each pair of "
+      "saved trips was compared in full: stops, times, costs, travelers and pass/fail result.\n")
+    for set_key, name in (("holdout", "Holdout set"), ("dev", "Development set")):
+        same, total, diffs = compare_levels(results[set_key])
+        w(f"- **{name}:** {same}/{total} plans identical (50 trips, repair off and on)"
+          + (f". Different: {', '.join(diffs)}." if diffs else "."))
+    w("")
+
     w("## Main result: 50 new simulated trips (holdout set)\n")
-    w("The first 50 trips were used to find the bugs fixed here, so they flatter the fixed planner. These 50 trips "
+    w("The first 50 trips were used to find the first six bugs, so they flatter the fixed planner. These 50 trips "
       "are new: generated by `benchmarks/make_holdout_trips.py` (seed 20270101) on new made-up place data "
       "(`benchmarks/fixtures/cities_holdout.json`, salt `holdout-20270101`), with the same rules and a similar mix. "
-      "They were labelled possible/impossible, with a reason, before any planner ran on them, and run once after "
-      "all six fixes.\n")
+      "They were labelled possible/impossible, with a reason, before any planner ran on them. They were first run "
+      f"after the first round of fixes (`{FIRST_FIXES}`) and rerun after the second round, so they are no longer unseen; no trip was "
+      "changed and no fix was made to suit them.\n")
     render_set(w, hold, "holdout", "holdout set")
     notes = HERE / "notes_holdout.md"
     if notes.exists():  # hand-written observations about the holdout run

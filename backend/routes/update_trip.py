@@ -316,7 +316,7 @@ async def update_trip(
         if "remove_place" in parsed or "add_place" in parsed:
             scheduled_activity_count = sum(len(day_places) for day_places in day_schedule.values())
             existing_budget = trip["trip"].get("budget") or {}
-            prior_budget = existing_budget.get("total_budget") or existing_budget.get("total") or 0
+            prior_budget = existing_budget.get("total_budget") or existing_budget.get("total")
             trip["trip"]["budget"] = calculate_budget(
                 trip["trip"]["travelers"],
                 trip["trip"]["days"],
@@ -1156,7 +1156,7 @@ async def execute_attraction_action_endpoint(
     from backend.services.planner.budget_tracker import calculate_budget
     scheduled_activity_count = sum(len(pls) for pls in day_schedule.values())
     existing_budget = inner_trip.get("budget") or {}
-    prior_budget = existing_budget.get("total_budget") or existing_budget.get("total") or 0
+    prior_budget = existing_budget.get("total_budget") or existing_budget.get("total")
     inner_trip["budget"] = calculate_budget(
         inner_trip.get("travelers", []),
         inner_trip.get("days", len(day_schedule)),

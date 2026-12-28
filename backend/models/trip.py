@@ -1,6 +1,16 @@
 from datetime import datetime
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic_core import PydanticCustomError
+
+from backend.services.planner.budget_levels import UnknownBudgetLevel, normalize_budget_level
+
+
+def _budget_level(value):
+    try:
+        return normalize_budget_level(value)
+    except UnknownBudgetLevel as e:
+        raise PydanticCustomError("unknown_budget_level", "{reason}", {"reason": str(e)})
 
 
 class Traveler(BaseModel):
@@ -8,6 +18,9 @@ class Traveler(BaseModel):
     interests: List[str]
     budget: str
     pace: str
+
+    # Every new trip request passes through here, so the planner only sees Budget/Medium/Luxury.
+    _convert_budget = field_validator("budget")(_budget_level)
 
 
 class MandatoryVisit(BaseModel):
@@ -92,5 +105,7 @@ class SuggestDatesRequest(BaseModel):
     interests: Optional[List[str]] = Field(default_factory=list)
     weather_preference: Optional[str] = Field(default="avoid_rain", description="Preference: avoid_rain, mild, any")
     prefer_weekends: Optional[bool] = None
+
+    _convert_budget = field_validator("budget")(lambda value: None if value is None else _budget_level(value))
 
 

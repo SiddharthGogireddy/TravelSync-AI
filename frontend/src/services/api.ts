@@ -455,9 +455,9 @@ export interface TripComparisonMetrics {
   travel_mode: string;
   total_distance_km: number;
   traveler_count: number;
-  total_budget: number;
+  total_budget: number | null;
   estimated_cost: number;
-  remaining_budget: number;
+  remaining_budget: number | null;
   budget_status: string;
   hotel_count: number;
   hotels: string[];
@@ -482,8 +482,8 @@ export interface TripComparisonResult {
     shorter_distance_trip_id: string;
     longer_distance_trip_id: string;
     distance_difference_km: number;
-    higher_budget_trip_id: string;
-    budget_difference: number;
+    higher_budget_trip_id: string | null;
+    budget_difference: number | null;
     more_attractions_trip_id: string;
     attractions_difference: number;
   };
@@ -505,11 +505,11 @@ export interface TripInsightsMetrics {
   attractions_per_day: number;
   average_distance_between_stops: number;
   traveler_count: number;
-  budget_utilization_pct: number;
+  budget_utilization_pct: number | null;
   hotel_count: number;
   total_attractions: number;
   days: number;
-  planned_budget: number;
+  planned_budget: number | null;
 }
 
 export interface DayBreakdown {

@@ -1,6 +1,7 @@
 import math
 from typing import Dict, List, Optional, Any, Tuple
 from backend.services.planner.distance import haversine
+from backend.services.planner.trip_forecast import describe_missing_forecast
 
 
 INDOOR_KEYWORDS = [
@@ -34,7 +35,9 @@ def classify_weather_condition(day_weather: Dict[str, Any]) -> Tuple[str, bool, 
     Returns (condition_type, is_severe, explanation).
     Severe conditions trigger protective replanning.
     """
-    code = int(day_weather.get("weather_code", 0))
+    if day_weather.get("weather_code") is None:
+        return "unknown", False, "No forecast"
+    code = int(day_weather["weather_code"])
     temp = day_weather.get("max_temp")
     temp_val = float(temp) if temp is not None else None
 
@@ -105,7 +108,8 @@ def replan_trip_for_weather(
             "has_weather_replan": False,
             "adverse_days_count": 0,
             "decisions": [],
-            "summary": "No severe weather detected. Itinerary scheduled normally."
+            "days_without_forecast": [int(d) if str(d).isdigit() else d for d in (day_schedule or {})],
+            "summary": "No forecast is available, so the plan was not adjusted for weather."
         }
 
     updated_schedule = {day: list(places) for day, places in day_schedule.items()}
@@ -163,7 +167,7 @@ def replan_trip_for_weather(
                     continue
 
                 other_cond, other_severe, _ = classify_weather_condition(weather_summary[other_idx])
-                if not other_severe:
+                if not other_severe and other_cond != "unknown":
                     # Look for an indoor activity on that favorable day to swap
                     other_places = updated_schedule[other_day]
                     for other_p_idx, other_p in enumerate(other_places):
@@ -237,16 +241,23 @@ def replan_trip_for_weather(
         updated_schedule[day_number] = recalculate_day_transit_distances(new_day_places)
 
     has_replan = len(decisions) > 0
+    trip_weather = weather_summary[:len(days)]
+    missing = [w for w in trip_weather if w.get("weather_code") is None]
     summary_text = (
         f"{len(decisions)} weather adaptation decision(s) made across {adverse_days} adverse weather day(s)."
         if has_replan
+        else f"{adverse_days} adverse weather day(s), but no outdoor stops to move."
+        if adverse_days
+        else "" if missing
         else "All days forecast favorable weather. No replanning necessary."
     )
+    summary_text = f"{summary_text} {describe_missing_forecast(trip_weather)}".strip()
 
     replan_report = {
         "has_weather_replan": has_replan,
         "adverse_days_count": adverse_days,
         "decisions": decisions,
+        "days_without_forecast": [w.get("day") for w in missing],
         "summary": summary_text,
     }
 

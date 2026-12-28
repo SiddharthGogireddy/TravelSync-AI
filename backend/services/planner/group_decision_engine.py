@@ -447,6 +447,7 @@ def resolve_group_conflicts(
 
     # Synchronize budget and dashboard
     try:
+        from backend.services.planner.budget_levels import UnknownBudgetLevel
         from backend.services.planner.budget_tracker import calculate_budget
         from backend.services.planner.dashboard import build_dashboard
         sched_count = sum(len(p) for p in day_schedule.values() if isinstance(p, list))
@@ -461,6 +462,8 @@ def resolve_group_conflicts(
         )
         trip_data["budget"] = updated_budget
         trip_data["dashboard"] = build_dashboard(trip_data)
+    except UnknownBudgetLevel:
+        raise
     except Exception:
         pass
 

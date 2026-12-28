@@ -11,10 +11,12 @@ from backend.services.planner.travel_mode import get_mode_rules
 from backend.services.planner.transport_planner import build_transport_plan
 from backend.services.planner.budget_engine import get_budget_rules
 from backend.services.planner.budget_tracker import calculate_budget
+from backend.services.planner.constraint_engine import get_avoid_keywords
 from backend.services.planner.dashboard import build_dashboard
 from backend.services.planner.trip_summary import build_summary
 from backend.services.planner.traveler_conflicts import detect_traveler_conflicts
 from backend.services.planner.best_time_suggester import suggest_best_days, suggest_best_time
+from backend.services.planner.trip_forecast import forecast_by_date, weather_for_trip_days
 from backend.services.storage.trip_store import save_trip
 
 
@@ -31,6 +33,7 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
     travelers = request.travelers
     travel_mode = request.travel_mode
     mandatory_visits = request.mandatory_visits or []
+    constraints_dict = request.constraints.dict() if request.constraints else {}
 
     # 1. Traveler profiles
     traveler_profiles = []
@@ -84,6 +87,7 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
 
     # 4. Calculate travel between consecutive stops (Source -> Stop 1 -> Stop 2 -> ...)
     inter_destination_travel = []
+    route_geometry = []
     total_distance_km = 0.0
     total_duration_hours = 0.0
 
@@ -106,6 +110,7 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
 
         total_distance_km += leg_distance_km
         total_duration_hours += leg_duration_hours
+        route_geometry.extend(route_res["routes"][0].get("geometry", {}).get("coordinates", []))
 
         inter_destination_travel.append({
             "leg_index": idx + 1,
@@ -124,34 +129,24 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
     all_places = []
     all_hotels = []
     day_schedule = {}
-    primary_weather_summary = []
+    trip_weather = []
 
     for stop in stops_info:
         lat = stop["location"]["lat"]
         lon = stop["location"]["lon"]
         stop_name = stop["name"]
 
-        # Weather for this stop
+        # Weather for this city on the days the trip is there
         try:
-            weather_data = await get_weather(lat, lon)
-            daily = weather_data.get("daily", {})
-            times = daily.get("time", [])
-            max_temps = daily.get("temperature_2m_max", [])
-            min_temps = daily.get("temperature_2m_min", [])
-            wcodes = daily.get("weathercode", [])
-            stop_weather = []
-            for i in range(len(times)):
-                stop_weather.append({
-                    "date": times[i],
-                    "max_temp": max_temps[i] if i < len(max_temps) else 30,
-                    "min_temp": min_temps[i] if i < len(min_temps) else 20,
-                    "weather_code": wcodes[i] if i < len(wcodes) else 0,
-                    "destination": stop_name,
-                })
-            if not primary_weather_summary:
-                primary_weather_summary = stop_weather
+            forecasts = forecast_by_date(await get_weather(lat, lon))
         except Exception:
-            stop_weather = []
+            forecasts = {}
+        trip_weather.extend(weather_for_trip_days(
+            forecasts,
+            getattr(request, "start_date", None),
+            list(range(stop["start_day"], stop["end_day"] + 1)),
+            destination=stop_name,
+        ))
 
         # Places for this stop
         try:
@@ -223,7 +218,7 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
     from backend.services.planner.weather_planner import replan_trip_for_weather
     day_schedule, weather_replanning = replan_trip_for_weather(
         day_schedule,
-        primary_weather_summary,
+        trip_weather,
         available_places=all_places,
     )
 
@@ -264,9 +259,10 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
         all_hotels,
         all_places,
         scheduled_activity_count=scheduled_activity_count,
+        total_budget=constraints_dict.get("max_budget"),
     )
 
-    best_time = suggest_best_days(primary_weather_summary) if primary_weather_summary else []
+    best_time = suggest_best_days(trip_weather)
 
     # 7. Construct complete trip data dictionary
     first_loc = stops_info[0]["location"] if stops_info else {"lat": 0.0, "lon": 0.0}
@@ -290,12 +286,13 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
         "travel_mode_rules": mode_rules,
         "route": route_summary,
         "transport": transport_summary,
-        "weather": primary_weather_summary,
+        "weather": trip_weather,
         "best_time": best_time,
         "places": all_places,
         "hotels": all_hotels,
         "day_schedule": day_schedule,
         "budget": budget,
+        "constraints": constraints_dict,
         "opening_hours_notes": opening_hours_notes,
         "weather_replanning": weather_replanning,
     }
@@ -310,10 +307,12 @@ async def build_multi_destination_trip(request, owner_id=None) -> dict:
 
     from backend.services.planner.route_attractions import discover_route_attractions
     trip_data["route_attractions"] = await discover_route_attractions(
-        route={"routes": [{"geometry": {"coordinates": [[stops_info[0]["location"]["lon"], stops_info[0]["location"]["lat"]], [stops_info[-1]["location"]["lon"], stops_info[-1]["location"]["lat"]]]}}]},
+        route={"routes": [{"geometry": {"coordinates": route_geometry}}]},
         destination_places=all_places,
         travel_mode=travel_mode,
         day_schedule=day_schedule,
+        fetch_places=get_places,
+        locations_to_avoid=get_avoid_keywords(constraints_dict),
     )
 
     from backend.services.planner.transport_recommendation_engine import generate_transport_recommendations

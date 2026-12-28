@@ -90,9 +90,9 @@ export default function Results({ data }: Props) {
                     <div key={index}>
                         {weather.date}
                         {" — "}
-                        {weather.max_temp}°
-                        {" / "}
-                        {weather.min_temp}°
+                        {weather.max_temp == null
+                            ? weather.condition
+                            : `${weather.max_temp}° / ${weather.min_temp}°`}
                     </div>
                 )
             )}

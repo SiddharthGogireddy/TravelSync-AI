@@ -328,10 +328,10 @@ export default function PlaceDetailModal({
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8, fontSize: "0.82rem" }}>
                 {openingHours && (
                   <div style={{ padding: "8px 12px", background: "var(--code-bg)", borderRadius: 6, border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
-                    <strong>Hours:</strong> {openingHours.display || `${openingHours.opens} - ${openingHours.closes}`}
+                    <strong>Typical hours, please check:</strong> {openingHours.display || `${openingHours.opens} - ${openingHours.closes}`}
                     {openingHours.closed_days?.length > 0 && (
                       <span style={{ display: "block", color: "#ef4444", fontSize: "0.74rem", marginTop: 2 }}>
-                        Closed on: {openingHours.closed_days.join(", ")}
+                        Usually closed on: {openingHours.closed_days.join(", ")}
                       </span>
                     )}
                   </div>

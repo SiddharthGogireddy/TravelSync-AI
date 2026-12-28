@@ -116,11 +116,17 @@ async def validation_exception_handler(
             }
         )
 
+    # A budget level the planner has no prices for is explained in the message itself.
+    message = next(
+        (err["msg"] for err in raw_errors if err.get("type") == "unknown_budget_level"),
+        "Validation failed for the submitted data.",
+    )
+
     payload = build_error_payload(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         detail=jsonable_encoder(raw_errors),  # Preserves raw errors list for backwards compatibility with tests
         error_code="VALIDATION_ERROR",
-        message="Validation failed for the submitted data.",
+        message=message,
         details=formatted_details,
     )
 

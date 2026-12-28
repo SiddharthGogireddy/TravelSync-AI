@@ -26,7 +26,7 @@ export interface TripTemplate {
   travel_mode: string;
   preferences: string[];
   budget_summary?: {
-    total_budget: number;
+    total_budget: number | null;
     estimated_cost: number;
   };
   route_summary?: {

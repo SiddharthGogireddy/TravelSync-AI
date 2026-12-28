@@ -111,9 +111,9 @@ export default function DayCard({
                                 {displayTime}
                             </div>
                             {place.opening_hours && (
-                                <div style={{ fontSize: "0.72rem", color: place.is_open_on_arrival === false ? "#b91c1c" : "#16a34a", marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}>
-                                    <span style={{ fontWeight: 600 }}>{place.is_open_on_arrival === false ? "[Closed]" : "[Open]"}</span>
-                                    <span>{place.opening_hours.display}</span>
+                                <div style={{ fontSize: "0.72rem", color: place.is_open_on_arrival === false ? "#b91c1c" : "#475569", marginTop: 2 }}>
+                                    <div>{place.opening_hours.display}</div>
+                                    <div style={{ fontStyle: "italic" }}>Typical hours, please check</div>
                                 </div>
                             )}
                         </div>

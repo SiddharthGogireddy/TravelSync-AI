@@ -24,6 +24,7 @@ from itertools import permutations
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.services.planner.budget_engine import get_budget_rules
+from backend.services.planner.budget_levels import traveler_level
 from backend.services.planner.constraint_engine import (
     avoid_match,
     evaluate_constraints_satisfaction,
@@ -65,14 +66,6 @@ EPS = 1e-6
 
 def _norm(value: Any) -> str:
     return str(value or "").strip().lower()
-
-
-def _canonical_tier(value: Any) -> Optional[str]:
-    v = _norm(value)
-    for tier in TIER_ORDER:
-        if tier.lower() == v:
-            return tier
-    return None
 
 
 def _has_coords(place: Dict[str, Any]) -> bool:
@@ -645,7 +638,7 @@ def _fix_budget(ctx, state, assessment):
         best = None
         for ti, traveler in enumerate(trial["travelers"]):
             for rules_key, field, label in TIER_CATEGORIES:
-                current = _canonical_tier(traveler.get(field) or traveler.get("budget"))
+                current = traveler_level(traveler, field)
                 if current is None or current == "Budget":
                     continue
                 lower = TIER_ORDER[TIER_ORDER.index(current) - 1]

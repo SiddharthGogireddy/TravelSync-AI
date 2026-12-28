@@ -6,6 +6,8 @@ from pathlib import Path
 import threading
 import uuid
 from datetime import datetime, timezone
+from backend.services.planner.budget_tracker import apply_budget_cap
+from backend.services.storage.saved_trip_upgrade import upgrade_template
 from backend.services.storage.trip_store import load_trip, save_trip
 
 logger = logging.getLogger(__name__)
@@ -74,7 +76,7 @@ def load_all_templates() -> list:
             logger.critical(f"Unexpected data shape in template storage {FILE}: template entries must be dicts")
             raise StorageCorruptedError(f"Unexpected data shape in {FILE}: template entries must be dicts")
 
-        return data
+        return [upgrade_template(t) for t in data]
 
 
 def _save_all_templates(templates: list) -> bool:
@@ -180,7 +182,7 @@ def extract_template_metadata(trip_data: dict) -> dict:
         "travel_mode": travel_mode,
         "preferences": preferences,
         "budget_summary": {
-            "total_budget": budget.get("total_budget", 0) if isinstance(budget, dict) else 0,
+            "total_budget": budget.get("total_budget") if isinstance(budget, dict) else None,
             "estimated_cost": budget.get("estimated_cost", 0) if isinstance(budget, dict) else 0,
         },
         "route_summary": {
@@ -264,7 +266,7 @@ def create_trip_from_template(template_id: str, overrides: dict = None, owner_id
         trip_obj["travel_mode"] = str(overrides["travel_mode"]).strip()
     if "budget" in overrides and isinstance(overrides["budget"], (int, float)):
         if "budget" in trip_obj and isinstance(trip_obj["budget"], dict):
-            trip_obj["budget"]["total_budget"] = float(overrides["budget"])
+            apply_budget_cap(trip_obj["budget"], overrides["budget"])
 
     # Update metadata to show it was spawned from a template
     trip_obj["spawned_from_template"] = {

@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone, date
 from typing import Dict, List, Optional, Any, Tuple
 import httpx
 
+from backend.services.planner.trip_forecast import FORECAST_HORIZON_DAYS
 from backend.services.planner.weather_planner import is_outdoor_place
 
 logger = logging.getLogger(__name__)
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 BASE_URL = "https://api.open-meteo.com/v1/forecast"
 WEATHER_TIMEOUT_SECONDS = 6.0
 CACHE_TTL_SECONDS = 1800.0  # 30 minutes in-memory TTL
-MAX_FORECAST_HORIZON_DAYS = 16  # Open-Meteo live forecast horizon limit
+MAX_FORECAST_HORIZON_DAYS = FORECAST_HORIZON_DAYS
 
 # In-memory forecast cache: key -> {"data": ..., "cached_at": float}
 _WEATHER_CACHE: Dict[str, Any] = {}
@@ -99,7 +100,7 @@ async def get_weather(lat: float, lon: float) -> Dict[str, Any]:
             "precipitation_sum",
             "wind_speed_10m_max",
         ],
-        "forecast_days": 7,
+        "forecast_days": MAX_FORECAST_HORIZON_DAYS,
         "timezone": "auto",
     }
 
@@ -111,20 +112,9 @@ async def get_weather(lat: float, lon: float) -> Dict[str, Any]:
             if "daily" in data and "time" in data["daily"]:
                 return data
     except Exception as e:
-        logger.warning(f"Failed to fetch live weather ({e}), returning default forecast structure")
+        logger.warning(f"Failed to fetch live weather ({e}), planning without a forecast")
 
-    now = datetime.now(timezone.utc)
-    return {
-        "daily": {
-            "time": [(now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)],
-            "temperature_2m_max": [28.0] * 7,
-            "temperature_2m_min": [20.0] * 7,
-            "weathercode": [0] * 7,
-            "precipitation_probability_max": [10] * 7,
-            "precipitation_sum": [0.0] * 7,
-            "wind_speed_10m_max": [12.0] * 7,
-        }
-    }
+    return {"daily": {"time": []}}
 
 
 async def fetch_open_meteo_forecast(

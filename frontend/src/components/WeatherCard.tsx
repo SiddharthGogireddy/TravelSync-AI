@@ -15,11 +15,11 @@ export default function WeatherCard({ weather }: Props) {
 
             <p>{weather.description}</p>
 
-            <p>
-
-                {weather.min_temp}°C - {weather.max_temp}°C
-
-            </p>
+            {weather.min_temp != null && weather.max_temp != null && (
+                <p>
+                    {weather.min_temp}°C - {weather.max_temp}°C
+                </p>
+            )}
 
         </div>
 

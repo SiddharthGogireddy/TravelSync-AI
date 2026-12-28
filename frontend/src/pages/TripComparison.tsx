@@ -583,10 +583,10 @@ export default function TripComparison() {
                     Total Budget
                   </td>
                   <td style={{ padding: "12px 18px" }}>
-                    Rs. {t1.total_budget.toLocaleString()}
+                    {t1.total_budget == null ? "No cap set" : `Rs. ${t1.total_budget.toLocaleString()}`}
                   </td>
                   <td style={{ padding: "12px 18px" }}>
-                    Rs. {t2.total_budget.toLocaleString()}
+                    {t2.total_budget == null ? "No cap set" : `Rs. ${t2.total_budget.toLocaleString()}`}
                   </td>
                 </tr>
 
@@ -657,20 +657,20 @@ export default function TripComparison() {
                   <td
                     style={{
                       padding: "12px 18px",
-                      color: t1.remaining_budget < 0 ? "#dc2626" : "#059669",
+                      color: (t1.remaining_budget ?? 0) < 0 ? "#dc2626" : "#059669",
                       fontWeight: 600,
                     }}
                   >
-                    Rs. {t1.remaining_budget.toLocaleString()} ({t1.budget_status})
+                    {t1.remaining_budget == null ? "No cap set" : `Rs. ${t1.remaining_budget.toLocaleString()} (${t1.budget_status})`}
                   </td>
                   <td
                     style={{
                       padding: "12px 18px",
-                      color: t2.remaining_budget < 0 ? "#dc2626" : "#059669",
+                      color: (t2.remaining_budget ?? 0) < 0 ? "#dc2626" : "#059669",
                       fontWeight: 600,
                     }}
                   >
-                    Rs. {t2.remaining_budget.toLocaleString()} ({t2.budget_status})
+                    {t2.remaining_budget == null ? "No cap set" : `Rs. ${t2.remaining_budget.toLocaleString()} (${t2.budget_status})`}
                   </td>
                 </tr>
 

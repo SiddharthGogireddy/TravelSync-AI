@@ -1,3 +1,6 @@
+from backend.services.planner.budget_tracker import NO_CAP_STATUS
+
+
 def build_dashboard(trip_data):
     day_schedule = trip_data.get("day_schedule") or {}
     total_activities = sum(len(places) for places in day_schedule.values())
@@ -8,7 +11,9 @@ def build_dashboard(trip_data):
     categories = budget.get("categories", {})
 
     weather_list = trip_data.get("weather", [])
-    weather_code = weather_list[0].get("weather_code", "Pleasant") if weather_list else "Pleasant"
+    weather_code = weather_list[0].get("weather_code") if weather_list else None
+    if weather_code is None:
+        weather_code = "No forecast"
 
     transport = trip_data.get("transport", {})
     route = trip_data.get("route", {})
@@ -32,11 +37,11 @@ def build_dashboard(trip_data):
         "activities_per_day": activities_per_day,
         "distance": distance,
         "duration": duration,
-        "budget": budget.get("total_budget", 0),
-        "total_budget": budget.get("total_budget", 0),
+        "budget": budget.get("total_budget"),
+        "total_budget": budget.get("total_budget"),
         "estimated_cost": budget.get("estimated_cost", 0),
-        "remaining": budget.get("remaining", 0),
-        "budget_status": budget.get("status", "Near Budget"),
+        "remaining": budget.get("remaining"),
+        "budget_status": budget.get("status", NO_CAP_STATUS),
         "hotel_cost": categories.get("hotel", 0),
         "food_cost": categories.get("food", 0),
         "transport_cost": categories.get("transport", 0),

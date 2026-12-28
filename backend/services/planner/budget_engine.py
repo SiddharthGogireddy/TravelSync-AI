@@ -1,3 +1,5 @@
+from backend.services.planner.budget_levels import normalize_budget_level
+
 BUDGET_RULES = {
 
     "Budget": {
@@ -22,9 +24,7 @@ BUDGET_RULES = {
     }
 
 }
-def get_budget_rules(budget):
 
-    return BUDGET_RULES.get(
-        budget,
-        BUDGET_RULES["Medium"]
-    )
+
+def get_budget_rules(budget):
+    return BUDGET_RULES[normalize_budget_level(budget)]

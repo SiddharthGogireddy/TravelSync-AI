@@ -82,10 +82,12 @@ def calculate_trip_optimization_score(
 
     # 3. BUDGET ADHERENCE SCORE (0-100)
     budget_status = str(budget.get("status", "Near Budget")).lower()
-    remaining = budget.get("remaining", 0)
-    total_b = max(1, budget.get("total_budget", 20000))
+    remaining = budget.get("remaining") or 0
+    total_b = budget.get("total_budget")
 
-    if "under" in budget_status:
+    if not total_b:
+        budget_score = 92  # no cap set, so nothing to be over
+    elif "under" in budget_status:
         budget_score = 96
     elif "near" in budget_status:
         budget_score = 92

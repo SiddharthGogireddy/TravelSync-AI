@@ -1,3 +1,4 @@
+from backend.services.planner.budget_levels import traveler_level
 from backend.services.planner.budget_constants import (
     HOTEL_COST,
     FOOD_COST,
@@ -5,6 +6,36 @@ from backend.services.planner.budget_constants import (
     TRANSPORT_COST,
     EMERGENCY_PERCENT,
 )
+
+
+NO_CAP_STATUS = "No budget cap set"
+
+
+def apply_budget_cap(budget, cap):
+    """
+    Sets the total, remaining amount and status from the user's own budget cap.
+    Without a cap (None or 0) there is no total or remaining amount, only the estimate.
+    """
+    cap = round(float(cap)) if cap else None
+    estimate = budget.get("estimated_cost") or 0
+    budget["budget_set_by_user"] = cap is not None
+    budget["total_budget"] = cap
+    if cap is None:
+        budget["remaining"] = None
+        budget["status"] = NO_CAP_STATUS
+        budget["budget_utilization_pct"] = None
+        return budget
+
+    remaining = cap - estimate
+    budget["remaining"] = remaining
+    if remaining < 0:
+        budget["status"] = "Over Budget"
+    elif remaining > cap * 0.15:
+        budget["status"] = "Under Budget"
+    else:
+        budget["status"] = "Near Budget"
+    budget["budget_utilization_pct"] = round(estimate / cap * 100, 1)
+    return budget
 
 
 def calculate_budget(
@@ -54,15 +85,9 @@ def calculate_budget(
     safe_travelers = travelers if travelers and len(travelers) > 0 else [{"name": "Traveler 1", "budget": "Medium"}]
 
     for traveler in safe_travelers:
-        budget_tier = traveler.get("budget", "Medium")
-        # Optional per-category overrides (set by constraint repair); default to the traveler's tier.
-        hotel_tier = traveler.get("hotel_tier") or budget_tier
-        food_tier = traveler.get("food_tier") or budget_tier
-        activity_tier = traveler.get("activity_tier") or budget_tier
-
-        hotel = HOTEL_COST.get(hotel_tier, 2500) * days
-        food = FOOD_COST.get(food_tier, 800) * days
-        activities = round((ACTIVITY_COST.get(activity_tier, 700) * activity_count) / traveler_count)
+        hotel = HOTEL_COST[traveler_level(traveler, "hotel_tier")] * days
+        food = FOOD_COST[traveler_level(traveler, "food_tier")] * days
+        activities = round((ACTIVITY_COST[traveler_level(traveler, "activity_tier")] * activity_count) / traveler_count)
         transport = transport_per_person
 
         share = hotel + food + activities + transport
@@ -87,43 +112,18 @@ def calculate_budget(
     emergency = round(subtotal * EMERGENCY_PERCENT)
     estimated_total = subtotal + emergency
 
-    # If total budget was not explicitly defined by user, planned budget is initialized to cover the full estimate
-    if total_budget is None:
-        total_budget = estimated_total
-        remaining = 0
-        status = "Near Budget"
-        # Proportionately adjust per_person shares so sum matches total planned budget
-        for person in per_person:
-            person["share"] = round(person["share"] * (1.0 + EMERGENCY_PERCENT))
-    else:
-        total_budget = round(float(total_budget))
-        remaining = total_budget - estimated_total
-        if total_budget > 0:
-            if remaining > total_budget * 0.15:
-                status = "Under Budget"
-            elif remaining >= 0:
-                status = "Near Budget"
-            else:
-                status = "Over Budget"
-        else:
-            status = "Near Budget"
+    # Include the emergency buffer so the shares add up to the estimate
+    for person in per_person:
+        person["share"] = round(person["share"] * (1.0 + EMERGENCY_PERCENT))
 
     average_per_person = round(estimated_total / traveler_count)
     average_per_day = round(estimated_total / days)
     category_total = max(1, estimated_total)
 
-    budget_utilization_pct = (
-        round((estimated_total / total_budget) * 100, 1) if total_budget > 0 else 100.0
-    )
-
-    return {
-        "total_budget": total_budget,
+    return apply_budget_cap({
         "estimated_cost": estimated_total,
-        "remaining": remaining,
-        "status": status,
         "average_per_day": average_per_day,
         "average_per_person": average_per_person,
-        "budget_utilization_pct": budget_utilization_pct,
         "categories": {
             "hotel": round(hotel_cost),
             "food": round(food_cost),
@@ -139,4 +139,4 @@ def calculate_budget(
             "emergency": round(emergency / category_total * 100),
         },
         "per_person": per_person,
-    }
+    }, total_budget)

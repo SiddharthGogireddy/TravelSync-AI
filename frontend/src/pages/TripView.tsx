@@ -1006,9 +1006,9 @@ export default function TripView() {
     destination_location: rawTrip?.destination_location ?? { lat: 0, lon: 0 },
     budget: {
       total: typeof rawTrip?.budget?.total === "number" ? rawTrip.budget.total : 0,
-      total_budget: typeof rawTrip?.budget?.total_budget === "number" ? rawTrip.budget.total_budget : (rawTrip?.budget?.total || 0),
+      total_budget: typeof rawTrip?.budget?.total_budget === "number" ? rawTrip.budget.total_budget : (rawTrip?.budget?.total || null),
       estimated_cost: typeof rawTrip?.budget?.estimated_cost === "number" ? rawTrip.budget.estimated_cost : 0,
-      remaining: typeof rawTrip?.budget?.remaining === "number" ? rawTrip.budget.remaining : (rawTrip?.budget?.total || 0),
+      remaining: typeof rawTrip?.budget?.remaining === "number" ? rawTrip.budget.remaining : null,
       average_per_day: typeof rawTrip?.budget?.average_per_day === "number" ? rawTrip.budget.average_per_day : 0,
       average_per_person: typeof rawTrip?.budget?.average_per_person === "number" ? rawTrip.budget.average_per_person : 0,
       currency: rawTrip?.budget?.currency || "INR",
@@ -1049,9 +1049,9 @@ export default function TripView() {
     activities_per_day: trip.places?.length || 0,
     distance: trip.transport?.distance_km || 0,
     duration: trip.transport?.duration_hours || 0,
-    budget: typeof trip.budget?.total === "number" ? trip.budget.total : (trip.budget?.total_budget || 0),
+    budget: typeof trip.budget?.total === "number" ? trip.budget.total : (trip.budget?.total_budget || null),
     estimated_cost: 0,
-    remaining: typeof trip.budget?.total === "number" ? trip.budget.total : 0,
+    remaining: trip.budget?.remaining ?? null,
     budget_status: "Within Budget",
     hotel_cost: 0,
     food_cost: 0,
@@ -2205,6 +2205,16 @@ export default function TripView() {
         </div>
       )}
 
+      {/* Days planned without a forecast, for example because they are too far ahead */}
+      {weatherReplanning && !weatherReplanning.has_weather_replan && (weatherReplanning.days_without_forecast?.length ?? 0) > 0 && (
+        <div
+          role="status"
+          style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 12, padding: "14px 20px", margin: "24px 0", color: "#475569" }}
+        >
+          {weatherReplanning.summary}
+        </div>
+      )}
+
       {/* Weather-Aware Replanning Alert Card */}
       {weatherReplanning && weatherReplanning.has_weather_replan && (
         <div
@@ -2274,7 +2284,13 @@ export default function TripView() {
       )}
 
       {/* Route-Aware Attraction Discovery Card */}
-      {routeAttractions && routeAttractions.length > 0 && (
+      {routeAttractions.length === 0 && (
+        <div className="card" id="section-route-discovery" style={{ margin: "24px 0", padding: "20px 24px" }}>
+          <h3 style={{ margin: "0 0 4px", fontSize: "1.2rem", color: "#6b21a8" }}>En-Route Sights</h3>
+          <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>No stops found along this route</p>
+        </div>
+      )}
+      {routeAttractions.length > 0 && (
         <div
           id="section-route-discovery"
           style={{
@@ -2289,10 +2305,10 @@ export default function TripView() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
             <div>
               <h3 style={{ margin: "0 0 4px", fontSize: "1.2rem", color: "#6b21a8", display: "flex", alignItems: "center", gap: 8 }}>
-                En-Route Sights & Scenic Waypoints
+                En-Route Sights
               </h3>
               <p style={{ margin: 0, color: "#9333ea", fontSize: "0.86rem" }}>
-                Curated attractions along your corridor within easy detour distance. Seamlessly add stops to your daily itinerary!
+                Places near your route, from OpenTripMap. Add any of them to your daily itinerary.
               </p>
             </div>
             <span
@@ -2519,10 +2535,12 @@ export default function TripView() {
           formatAmount={(amt) => formatTripAmount(amt, trip.budget?.currency || "INR")}
         />
 
-        <BudgetStatus
-          status={trip.budget.status}
-          remaining={trip.budget.remaining}
-        />
+        {!!trip.budget.total_budget && (
+          <BudgetStatus
+            status={trip.budget.status}
+            remaining={trip.budget.remaining ?? 0}
+          />
+        )}
 
         <BudgetBreakdown
           categories={trip.budget.categories}
@@ -2703,6 +2721,12 @@ export default function TripView() {
         <h2 className="section-title">
           Travelers
         </h2>
+
+        {trip.budget_level_error && (
+          <p role="alert" style={{ color: "#b91c1c", margin: "0 0 10px" }}>
+            {trip.budget_level_error}
+          </p>
+        )}
 
         {trip.travelers && trip.travelers.length > 0 ? (
           trip.travelers.map(
@@ -3812,7 +3836,7 @@ export default function TripView() {
           <MapView
             lat={trip.destination_location.lat}
             lon={trip.destination_location.lon}
-            places={trip.places || []}
+            places={[...(trip.places || []), ...routeAttractions]}
             hotels={trip.hotels || []}
             selectedPlace={selectedPlace}
             routeCoordinates={trip.route_coordinates || []}

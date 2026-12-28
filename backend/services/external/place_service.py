@@ -1,3 +1,4 @@
+import functools
 import json
 import logging
 import os
@@ -12,6 +13,12 @@ API_KEY = os.getenv("OPENTRIPMAP_API_KEY")
 
 BASE_URL = "https://api.opentripmap.com/0.1/en/places/radius"
 SEARCH_URL = "https://api.opentripmap.com/0.1/en/places/autosuggest"
+
+
+@functools.lru_cache(maxsize=1)
+def _ssl_context():
+    """Loading certificates takes about 0.4 s, so share them between the searches along a route."""
+    return httpx.create_ssl_context()
 
 
 async def _fetch_places_kind(client: httpx.AsyncClient, params: dict, kind_label: str) -> list:
@@ -40,21 +47,21 @@ async def _fetch_places_kind(client: httpx.AsyncClient, params: dict, kind_label
         return []
 
 
-async def get_places(lat, lon):
+async def get_places(lat, lon, radius=50000, limit=100):
     if lat is None or lon is None:
         return []
 
     base_params = {
-        "radius": 50000,
+        "radius": radius,
         "lon": lon,
         "lat": lat,
         "apikey": API_KEY or "",
-        "limit": 100,
+        "limit": limit,
         "format": "json",
     }
 
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=10.0, verify=_ssl_context()) as client:
             attraction_params = {
                 **base_params,
                 "kinds": "interesting_places",

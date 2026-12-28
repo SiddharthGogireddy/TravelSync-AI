@@ -1,6 +1,7 @@
 import math
 from typing import Dict, List, Optional, Any, Tuple
 from backend.services.planner.transport_planner import build_transport_plan
+from backend.services.planner.budget_levels import UnknownBudgetLevel
 from backend.services.planner.budget_tracker import calculate_budget
 
 
@@ -325,6 +326,8 @@ def switch_trip_transport(
             custom_transport_cost=mode_cost_inr,
         )
         trip_data["budget"] = updated_budget
+    except UnknownBudgetLevel:
+        raise
     except Exception:
         pass
 

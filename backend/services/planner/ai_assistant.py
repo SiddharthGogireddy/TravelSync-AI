@@ -250,7 +250,9 @@ def answer_trip_question(
     transport = trip_data.get("transport", {})
     mode = trip_data.get("travel_mode", transport.get("mode", "car"))
     weather_list = trip_data.get("weather", [])
-    primary_weather = weather_list[0].get("condition", "Pleasant") if weather_list else "Pleasant"
+    # The first trip day with a forecast; without one, say so instead of guessing
+    known_weather = [w for w in weather_list if w.get("condition") and w.get("status", "available") == "available"]
+    primary_weather = known_weather[0]["condition"] if known_weather else "No forecast available yet"
 
     day_sched = trip_data.get("day_schedule", {})
     all_places_list = [p.get("name", "") for d in day_sched.values() if isinstance(d, list) for p in d]
@@ -450,7 +452,7 @@ def answer_trip_question(
             valid_temps = []
             for idx, w in enumerate(weather_list):
                 day_num = w.get("day", idx + 1)
-                temp = w.get("temperature") or w.get("temp") or w.get("temp_max")
+                temp = w.get("temperature") or w.get("temp") or w.get("temp_max") or w.get("max_temp")
                 cond = w.get("condition") or w.get("description") or "Clear"
                 if temp is not None:
                     try:
@@ -472,8 +474,8 @@ def answer_trip_question(
                 suggestions = ["Today is so hot, what should I do?", "What should I pack?", "Which day is the busiest?", "Top local foods to try"]
             else:
                 reply = (
-                    f"Detailed daily temperature breakdown is unavailable for this date range in {destination}. "
-                    f"The prevailing general condition is **{primary_weather}**. Plan for comfortable cotton clothing and stay hydrated!"
+                    f"No forecast is available yet for your dates in {destination}. "
+                    f"Forecasts reach about 16 days ahead, so check again closer to departure."
                 )
                 suggestions = ["Today is so hot, what should I do?", "What should I pack?", "Which day is the busiest?"]
         else:
@@ -548,7 +550,7 @@ def answer_trip_question(
     elif any(k in msg_lower for k in ["pack", "what to wear", "clothing", "luggage", "dress code", "bag"]):
         topic = "packing"
         rain_likely = any("rain" in str(w.get("condition", "")).lower() for w in weather_list)
-        is_warm = any(w.get("temperature", 25) > 28 for w in weather_list)
+        is_warm = any((w.get("temperature") or w.get("max_temp") or 25) > 28 for w in weather_list)
 
         items = [
             "Comfortable walking shoes / sneakers with grip for sightseeing and monument walks.",
@@ -570,7 +572,7 @@ def answer_trip_question(
         reply = (
             f"{prefix} for **{destination}** ({days} days, {t_count} traveler(s)):\n\n"
             + "\n".join([f"- **{it}**" for it in items])
-            + f"\n\n*Forecast Note:* Weather expects **{primary_weather}**. Traveling by **{mode.upper()}**, so keep essentials in an easily accessible cabin bag!"
+            + f"\n\n*Forecast Note:* {f'Expect **{primary_weather}**' if known_weather else 'No forecast is available for your dates yet'}. Traveling by **{mode.upper()}**, so keep essentials in an easily accessible cabin bag!"
         )
         suggestions = ["Which day is the busiest?", "Top local foods to try", "Safety and cultural etiquette", "Trip budget overview"]
 
@@ -691,11 +693,14 @@ def answer_trip_question(
     elif any(k in msg_lower for k in ["budget", "cost", "money", "expensive", "spend", "saving", "rupee", "inr", "financial"]):
         topic = "budget"
         categories = budget.get("categories", {})
+        cap = budget.get("total_budget")
+        total_line = f"- **Total Budget:** ₹{cap:,}\n" if cap else ""
+        remaining_line = f"- **Remaining Balance:** ₹{remaining or 0:,} (*Status: {budget_status}*)\n" if cap else ""
         reply = (
             f"**Trip Financial Snapshot for {destination}:**\n\n"
-            f"- **Total Budget:** ₹{budget.get('total_budget', 0):,}\n"
+            f"{total_line}"
             f"- **Estimated Spend:** ₹{budget.get('estimated_cost', 0):,}\n"
-            f"- **Remaining Balance:** ₹{remaining:,} (*Status: {budget_status}*)\n"
+            f"{remaining_line}"
             f"- **Category Breakdown:**\n"
             f"  • Lodging: ₹{categories.get('hotel', 0):,}\n"
             f"  • Dining: ₹{categories.get('food', 0):,}\n"

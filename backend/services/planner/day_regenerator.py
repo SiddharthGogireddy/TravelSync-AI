@@ -403,9 +403,7 @@ def regenerate_day(
                 scheduled_activity_count
             ),
             total_budget=(
-                trip_data["budget"][
-                    "total_budget"
-                ]
+                trip_data["budget"].get("total_budget")
             ),
         )
     )

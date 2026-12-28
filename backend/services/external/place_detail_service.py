@@ -6,7 +6,7 @@ from typing import Optional, Dict, Any, List
 import httpx
 from dotenv import load_dotenv
 
-from backend.services.planner.opening_hours_scheduler import resolve_place_opening_hours
+from backend.services.planner.opening_hours_scheduler import TYPICAL_HOURS_NOTE, resolve_place_opening_hours
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -236,7 +236,9 @@ async def get_place_details(
                 "display": resolved_oh.get("display", "09:00 AM - 06:00 PM"),
                 "visit_duration_minutes": resolved_oh.get("visit_duration_minutes", 75),
                 "closed_days": resolved_oh.get("closed_days", []),
+                "is_typical": True,
             }
+        opening_hours = {**opening_hours, "note": TYPICAL_HOURS_NOTE}
         details["opening_hours"] = opening_hours
         dur_mins = opening_hours.get("visit_duration_minutes", 60)
         details["estimated_visit_duration"] = f"~{dur_mins} mins"

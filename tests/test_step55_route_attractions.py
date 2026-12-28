@@ -56,8 +56,12 @@ def test_discover_route_attractions_sync():
             }
         ]
     }
+    async def places_api(lat, lon, radius=50000, limit=100):
+        return [{"xid": "f1", "name": "Hill Fort", "kinds": "historic", "rate": 3, "point": {"lat": 15.52, "lon": 77.9}}]
+
     discovered = asyncio.run(discover_route_attractions(
         route=route_obj,
+        fetch_places=places_api,
         destination_places=[],
         travel_mode="car",
         max_detour_km=25.0,

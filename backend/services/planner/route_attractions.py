@@ -1,45 +1,79 @@
+import asyncio
+import logging
 import math
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Callable, Dict, List, Optional, Any, Tuple
+from backend.services.external.place_service import get_places
+from backend.services.planner.constraint_engine import avoid_match
 from backend.services.planner.distance import haversine
-from backend.services.planner.opening_hours_scheduler import estimate_travel_minutes, minutes_to_time_str
+from backend.services.planner.opening_hours_scheduler import resolve_place_opening_hours
+from backend.services.storage.saved_trip_upgrade import is_invented_stop
+
+logger = logging.getLogger(__name__)
 
 
-CURATED_CORRIDOR_PRESETS = [
-    {"name": "Scenic Valley Viewpoint", "category": "Viewpoint", "type": "Scenic Overlook", "score": 8, "pause_min": 35},
-    {"name": "Highway Heritage Dhaba & Tea Garden", "category": "Foods", "type": "Refreshment Break", "score": 8, "pause_min": 45},
-    {"name": "Ancient Rock-Cut Caves", "category": "Historic", "type": "Cultural Pause", "score": 9, "pause_min": 50},
-    {"name": "Riverside Waterfall Rest Area", "category": "Nature", "type": "Nature Walk", "score": 9, "pause_min": 40},
-    {"name": "Terrace View Botanical Nursery", "category": "Park", "type": "Relaxing Garden", "score": 7, "pause_min": 30},
-    {"name": "Hilltop Fortress Gateway", "category": "Historic", "type": "Historic Monument", "score": 8, "pause_min": 45},
-]
+# Points along the route where the places API is asked for nearby places, and its largest search radius.
+ROUTE_SAMPLES = 6
+MAX_SEARCH_RADIUS_KM = 50
+MAX_ROUTE_STOPS = 6
+
+
+def _cumulative_km(coordinates: List[List[float]]) -> List[float]:
+    """Distance travelled at each point of the route polyline ([lon, lat] pairs)."""
+    totals = [0.0]
+    for (lon1, lat1), (lon2, lat2) in zip(coordinates, coordinates[1:]):
+        totals.append(totals[-1] + haversine(lat1, lon1, lat2, lon2))
+    return totals
 
 
 def sample_corridor_waypoints(coordinates: List[List[float]], num_samples: int = 4) -> List[Dict[str, Any]]:
     """
-    Samples intermediate coordinate waypoints along the route polyline.
+    Samples waypoints at equal travel distances along the route polyline.
     coordinates are in [lon, lat] format from GeoJSON.
     """
     if not coordinates:
         return []
 
-    total_pts = len(coordinates)
-    if total_pts < 2:
+    if len(coordinates) < 2:
         lon, lat = coordinates[0]
         return [{"lat": lat, "lon": lon, "percent": 50}]
 
+    totals = _cumulative_km(coordinates)
     waypoints = []
-    step = total_pts / (num_samples + 1)
+    seg = 0
     for i in range(1, num_samples + 1):
-        idx = min(total_pts - 1, int(i * step))
-        pt = coordinates[idx]
-        pct = int(round((i / (num_samples + 1)) * 100))
+        target = totals[-1] * i / (num_samples + 1)
+        while seg < len(totals) - 2 and totals[seg + 1] < target:
+            seg += 1
+        length = totals[seg + 1] - totals[seg]
+        part = (target - totals[seg]) / length if length else 0.0
+        (lon1, lat1), (lon2, lat2) = coordinates[seg], coordinates[seg + 1]
         waypoints.append({
-            "lat": float(pt[1]),
-            "lon": float(pt[0]),
-            "percent": pct,
+            "lat": float(lat1 + (lat2 - lat1) * part),
+            "lon": float(lon1 + (lon2 - lon1) * part),
+            "percent": int(round(i / (num_samples + 1) * 100)),
         })
 
     return waypoints
+
+
+def _nearest_route_point(coordinates, totals, lat, lon) -> Tuple[float, float, int]:
+    """(lat, lon, percent travelled) of the point on the route closest to a place."""
+    best = None
+    kx = math.cos(math.radians(lat))
+    for i in range(len(coordinates) - 1):
+        (lon1, lat1), (lon2, lat2) = coordinates[i], coordinates[i + 1]
+        ax, ay, bx, by = (lon1 - lon) * kx, lat1 - lat, (lon2 - lon) * kx, lat2 - lat
+        dx, dy = bx - ax, by - ay
+        length_sq = dx * dx + dy * dy
+        t = min(1.0, max(0.0, -(ax * dx + ay * dy) / length_sq)) if length_sq else 0.0
+        dist_sq = (ax + t * dx) ** 2 + (ay + t * dy) ** 2
+        if best is None or dist_sq < best[0]:
+            best = (dist_sq, i, t)
+    _, i, t = best
+    (lon1, lat1), (lon2, lat2) = coordinates[i], coordinates[i + 1]
+    travelled = totals[i] + (totals[i + 1] - totals[i]) * t
+    percent = int(round(travelled / totals[-1] * 100)) if totals[-1] else 0
+    return lat1 + (lat2 - lat1) * t, lon1 + (lon2 - lon1) * t, percent
 
 
 def calculate_detour_impact(
@@ -67,17 +101,57 @@ def calculate_detour_impact(
     }
 
 
+async def _real_places_along(coords, fetch_places, max_detour_km, travel_mode, skip_names) -> List[Dict[str, Any]]:
+    """Named places returned by the places API within the allowed detour of the route."""
+    # calculate_detour_impact counts a round trip as 1.8 x the one-way distance.
+    reach_km = max_detour_km / 1.8
+    totals = _cumulative_km(coords)
+    # Neighbouring searches overlap, so the road between two samples is covered too (up to about 550 km).
+    spacing_km = totals[-1] / (ROUTE_SAMPLES + 1)
+    radius = int(min(MAX_SEARCH_RADIUS_KM, spacing_km / 2 + reach_km) * 1000)
+    waypoints = sample_corridor_waypoints(coords, num_samples=ROUTE_SAMPLES)
+    results = await asyncio.gather(
+        *(fetch_places(wp["lat"], wp["lon"], radius=radius, limit=500) for wp in waypoints),
+        return_exceptions=True,
+    )
+
+    seen = set(skip_names)
+    found = []
+    for result in results:
+        if isinstance(result, BaseException):
+            logger.warning("Route stop lookup failed: %s", type(result).__name__)
+            continue
+        for place in result or []:
+            name = str(place.get("name") or "").strip()
+            point = place.get("point") or {}
+            if not name or name.lower() in seen or point.get("lat") is None or point.get("lon") is None:
+                continue
+            lat, lon = float(point["lat"]), float(point["lon"])
+            near_lat, near_lon, percent = _nearest_route_point(coords, totals, lat, lon)
+            impact = calculate_detour_impact(near_lat, near_lon, lat, lon, travel_mode=travel_mode)
+            if impact["round_trip_detour_km"] > max_detour_km:
+                continue
+            seen.add(name.lower())
+            found.append({"place": place, "name": name, "lat": lat, "lon": lon, "percent": percent, "impact": impact})
+
+    # Best rated first, then the shortest detour; shown in travel order.
+    found.sort(key=lambda f: (-(f["place"].get("rate") or 0), f["impact"]["round_trip_detour_km"], f["name"]))
+    return sorted(found[:MAX_ROUTE_STOPS], key=lambda f: (f["percent"], f["name"]))
+
+
 async def discover_route_attractions(
     route: Dict[str, Any],
     destination_places: Optional[List[Dict[str, Any]]] = None,
     travel_mode: str = "car",
     max_detour_km: float = 20.0,
     day_schedule: Optional[Dict[str, Any]] = None,
+    fetch_places: Optional[Callable] = None,
+    locations_to_avoid: Optional[List[str]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Identifies high-value attractions along the travel route corridor
-    within an acceptable detour distance, evaluating suitability and distance
-    separately for each itinerary day.
+    Finds real places (from the places API) along the travel route within an
+    acceptable detour distance, evaluating suitability and distance separately
+    for each itinerary day. Returns [] when the route or nearby places are unknown.
     """
     discovered: List[Dict[str, Any]] = []
 
@@ -87,34 +161,26 @@ async def discover_route_attractions(
         geom = route["routes"][0].get("geometry", {})
         coords = geom.get("coordinates", [])
 
-    if not coords:
-        # Fallback to direct corridor sampling if no detailed geometry
-        coords = [[78.48, 17.38], [73.82, 15.49]]
+    if len(coords) < 2:
+        return []
 
-    waypoints = sample_corridor_waypoints(coords, num_samples=len(CURATED_CORRIDOR_PRESETS))
+    stops = await _real_places_along(
+        coords,
+        fetch_places or get_places,
+        max_detour_km,
+        travel_mode,
+        {str(p.get("name") or "").strip().lower() for p in destination_places or []},
+    )
 
-    for idx, wp in enumerate(waypoints):
-        preset = CURATED_CORRIDOR_PRESETS[idx % len(CURATED_CORRIDOR_PRESETS)]
-
-        # Offset slightly from the highway centerline (2 to 8 km)
-        angle = (idx * 1.1) % 6.28
-        offset_dist = 2.5 + (idx % 3) * 1.8  # km
-        dlat = (offset_dist / 111.0) * math.cos(angle)
-        dlon = (offset_dist / 111.0) * math.sin(angle)
-
-        attraction_lat = round(wp["lat"] + dlat, 4)
-        attraction_lon = round(wp["lon"] + dlon, 4)
-
-        impact = calculate_detour_impact(
-            wp["lat"], wp["lon"],
-            attraction_lat, attraction_lon,
-            travel_mode=travel_mode,
-        )
-
-        if impact["round_trip_detour_km"] > max_detour_km:
+    for idx, stop in enumerate(stops):
+        attraction_lat, attraction_lon, impact = stop["lat"], stop["lon"], stop["impact"]
+        kinds = stop["place"].get("kinds") or ""
+        category = kinds.split(",")[0].replace("_", " ").title() or "Sightseeing"
+        if avoid_match({"name": stop["name"], "category": category, "kinds": kinds}, locations_to_avoid):
             continue
+        visit_minutes = resolve_place_opening_hours({"name": stop["name"], "category": category})["visit_duration_minutes"]
 
-        stop_id = f"route_stop_{idx + 1}"
+        stop_id = f"route_stop_{stop['place'].get('xid') or idx + 1}"
 
         # Per-day distance calculations and suitability evaluation
         day_evaluations: Dict[str, Any] = {}
@@ -199,18 +265,19 @@ async def discover_route_attractions(
 
         discovered.append({
             "id": stop_id,
-            "name": preset["name"],
-            "category": preset["category"],
-            "type": preset["type"],
-            "score": preset["score"],
+            "name": stop["name"],
+            "category": category,
+            "kinds": kinds,
+            "score": stop["place"].get("rate") or 0,
             "lat": attraction_lat,
             "lon": attraction_lon,
-            "corridor_progress_percent": wp["percent"],
-            "corridor_position": f"{wp['percent']}% along travel route",
+            "distance_km": impact["one_way_km"],
+            "corridor_progress_percent": stop["percent"],
+            "corridor_position": f"{stop['percent']}% along travel route",
             "detour_distance_km": impact["round_trip_detour_km"],
             "added_travel_time_minutes": impact["added_transit_minutes"],
-            "recommended_pause_minutes": preset["pause_min"],
-            "description": f"Scenic stop {wp['percent']}% along the route with +{impact['round_trip_detour_km']} km detour.",
+            "recommended_pause_minutes": visit_minutes,
+            "description": f"{stop['percent']}% along the route with +{impact['round_trip_detour_km']} km detour.",
             "is_route_stop": True,
             "recommended_day": recommended_day,
             "recommendation_reason": recommendation_reason,
@@ -218,24 +285,6 @@ async def discover_route_attractions(
         })
 
     return discovered
-
-
-async def get_route_attractions(
-    route,
-    destination_places,
-    travel_mode,
-):
-    """
-    Backward-compatible entrypoint: returns combined places with route discoveries.
-    """
-    discovered_route_stops = await discover_route_attractions(
-        route=route,
-        destination_places=destination_places,
-        travel_mode=travel_mode,
-    )
-    combined = list(destination_places or [])
-    combined.extend(discovered_route_stops)
-    return combined
 
 
 def insert_route_stop_into_day(
@@ -255,6 +304,12 @@ def insert_route_stop_into_day(
         return trip_data, {
             "success": False,
             "error": f"Day {day_number} not found in schedule.",
+        }
+
+    if is_invented_stop(route_stop):
+        return trip_data, {
+            "success": False,
+            "error": f"'{route_stop.get('name')}' is not a real place, so it cannot be added.",
         }
 
     places = list(day_schedule[day_key])

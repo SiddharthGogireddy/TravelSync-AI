@@ -89,8 +89,12 @@ async def fake_get_weather(lat, lon):
     return copy.deepcopy(CITIES[_city_for(float(lat), float(lon))]["weather"])
 
 
-async def fake_get_places(lat, lon):
-    return copy.deepcopy(CITIES[_city_for(float(lat), float(lon))]["places"])
+async def fake_get_places(lat, lon, radius=50000, limit=100):
+    """Every place of the nearest city; route stop searches (which pass a radius) only get places inside it."""
+    places = copy.deepcopy(CITIES[_city_for(float(lat), float(lon))]["places"])
+    if radius == 50000:
+        return places
+    return [p for p in places if _km(float(lat), float(lon), p["point"]["lat"], p["point"]["lon"]) * 1000 <= radius]
 
 
 async def fake_get_hotels(lat, lon):

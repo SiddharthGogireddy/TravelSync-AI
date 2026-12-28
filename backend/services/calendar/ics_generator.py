@@ -9,6 +9,8 @@ from datetime import datetime, date, timedelta, timezone
 import re
 from typing import Dict, List, Optional, Any, Tuple
 
+from backend.services.planner.opening_hours_scheduler import TYPICAL_HOURS_NOTE
+
 
 def escape_ics_text(text: Optional[str]) -> str:
     """
@@ -304,7 +306,7 @@ def generate_trip_ics(trip_wrapper: Dict[str, Any], trip_id: str) -> str:
             if place.get("opening_hours"):
                 oh = place["opening_hours"]
                 if isinstance(oh, dict) and oh.get("display"):
-                    desc_parts.append(f"Operating Hours: {oh['display']}")
+                    desc_parts.append(f"{TYPICAL_HOURS_NOTE}: {oh['display']}")
             if lat is not None and lon is not None:
                 desc_parts.append(f"Maps: https://www.google.com/maps/search/?api=1&query={lat},{lon}")
             if not date_is_specified:

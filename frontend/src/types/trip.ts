@@ -21,9 +21,10 @@ export interface PerPersonBudget {
 }
 
 export interface Budget {
-    total_budget: number;
+    /** The user's budget cap; null when none was set. */
+    total_budget: number | null;
     estimated_cost: number;
-    remaining: number;
+    remaining: number | null;
 
     status: string;
 

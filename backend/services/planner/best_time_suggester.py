@@ -13,6 +13,8 @@ def suggest_best_days(weather_data):
     for day in weather_data:
         date_str = day["date"]
         weather_code = day["weather_code"]
+        if weather_code is None:
+            continue
 
         date_obj = datetime.strptime(date_str, "%Y-%m-%d")
         weekday = WEEKDAYS[date_obj.weekday()]
@@ -27,9 +29,12 @@ def suggest_best_days(weather_data):
 
         best_days.append(weekday)
 
+    if not any(day["weather_code"] is not None for day in weather_data):
+        return {"best_days": [], "reason": "No forecast is available for these dates yet."}
+
     return {
         "best_days": best_days[:3],  # limit
-        "reason": "Weekdays with better weather conditions"
+        "reason": "Weekdays with better weather conditions" if best_days else "No weekday of this trip has better weather."
     }
 
 def suggest_best_time(place):

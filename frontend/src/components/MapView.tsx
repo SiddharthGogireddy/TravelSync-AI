@@ -183,7 +183,7 @@ export default function MapView({
                                 </p>
 
                                 <p>
-                                    {place.distance_km} km away
+                                    {place.distance_km} km {place.is_route_stop ? "off the route" : "away"}
                                 </p>
                             </div>
                         </Popup>
